@@ -1,0 +1,2974 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>OpenAI Codex · The Complete Field Guide</title>
+<meta name="description" content="A two-hour field guide to OpenAI Codex in 2026 — CLI, cloud, IDE extension, JetBrains, desktop app, AGENTS.md, sandboxes, approval modes, subagents, MCP, and Agents SDK." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Lora:ital,wght@0,400..700;1,400&family=JetBrains+Mono:wght@300..700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          display: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          serif: ['Lora', 'Georgia', 'serif'],
+        },
+        colors: {
+          cream:  { DEFAULT: '#F7F4EE', 1: '#F2EEE5', 2: '#EBE6DA', 3: '#E0D9C8' },
+          ink:    { DEFAULT: '#0E0E0B', 1: '#1A1A17', 2: '#2B2B27' },
+          paper:  { DEFAULT: '#FFFFFF', dim: '#FBFAF6' },
+          gray:   { fg: '#3C3C38', muted: '#6B6B65', subtle: '#8B8B82', faint: '#B4B3A8' },
+          line:   { DEFAULT: '#D9D5CA', soft: '#E6E2D7', strong: '#B4B0A2' },
+          // OpenAI accent
+          teal:   { 1:'#10A37F', 2:'#0D8E6E', 3:'#19C37D', soft:'#D4F0E3' },
+          amber:  { 1:'#D97706', soft:'#FEF3C7' },
+          rose:   { 1:'#E11D48', soft:'#FFE4E6' },
+          sky:    { 1:'#0EA5E9', soft:'#E0F2FE' },
+        },
+        boxShadow: {
+          paper:  '0 1px 3px rgba(14,14,11,.04), 0 10px 30px -10px rgba(14,14,11,.08)',
+          paperlg:'0 20px 60px -20px rgba(14,14,11,.15)',
+        },
+        borderRadius: { card: '10px' }
+      }
+    }
+  }
+</script>
+<style>
+  :root {
+    --cream: #F7F4EE;
+    --paper: #FFFFFF;
+    --ink: #0E0E0B;
+    --gray-fg: #3C3C38;
+    --gray-muted: #6B6B65;
+    --gray-subtle: #8B8B82;
+    --line: #D9D5CA;
+    --line-soft: #E6E2D7;
+    --teal: #10A37F;
+    --teal-2: #0D8E6E;
+    --amber: #D97706;
+    --rose: #E11D48;
+  }
+  html, body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+  ::selection { background: rgba(16,163,127,.25); }
+
+  .display { font-family: 'Inter', sans-serif; letter-spacing: -0.03em; font-weight: 700; }
+  .serif { font-family: 'Lora', Georgia, serif; font-weight: 400; letter-spacing: -0.015em; }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+  /* Codex signature — subtle teal accent, nothing flashy */
+  .grad-teal {
+    background: linear-gradient(100deg, #0D8E6E 0%, #10A37F 50%, #19C37D 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .grad-teal-bg { background: linear-gradient(135deg, #0D8E6E, #10A37F, #19C37D); }
+
+  /* Card — editorial, light */
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 1px 0 rgba(14,14,11,.02);
+  }
+  .card-hover { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+  .card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 20px 50px -20px rgba(14,14,11,.18);
+    border-color: var(--line-strong);
+  }
+
+  /* Chips / tags */
+  .tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 10px; border-radius: 4px;
+    font-size: 11.5px; font-weight: 500;
+    border: 1px solid var(--line);
+    background: var(--cream);
+    color: var(--gray-fg);
+    font-variation-settings: "wght" 500;
+  }
+  .tag-teal  { background: #D4F0E3; color: #0D6E4F; border-color: rgba(16,163,127,.3); }
+  .tag-ink   { background: var(--ink); color: #F7F4EE; border-color: transparent; }
+  .tag-amber { background: #FEF3C7; color: #92400E; border-color: rgba(217,119,6,.3); }
+  .tag-rose  { background: #FFE4E6; color: #9F1239; border-color: rgba(225,29,72,.25); }
+  .tag-sky   { background: #E0F2FE; color: #075985; border-color: rgba(14,165,233,.3); }
+
+  /* Button */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: 1px solid var(--line-strong);
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 500;
+    font-size: 14px;
+    transition: background .15s, border-color .15s, transform .15s;
+  }
+  .btn:hover { background: var(--cream); border-color: var(--ink); }
+  .btn-primary {
+    background: var(--ink);
+    color: #F7F4EE;
+    border-color: var(--ink);
+  }
+  .btn-primary:hover { background: #1A1A17; transform: translateY(-1px); }
+  .btn-teal {
+    background: var(--teal);
+    color: #fff;
+    border-color: transparent;
+  }
+  .btn-teal:hover { background: var(--teal-2); }
+
+  .kbd {
+    display: inline-flex; align-items: center;
+    padding: 1.5px 6px;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    background: var(--paper);
+    color: var(--gray-fg);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    box-shadow: inset 0 -1px 0 var(--line);
+  }
+
+  /* Blob/panel — editorial code */
+  .panel {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .panel-head {
+    background: var(--cream);
+    border-bottom: 1px solid var(--line);
+    padding: 9px 14px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 12.5px;
+  }
+  .panel-body {
+    padding: 12px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.65;
+  }
+  .line { display: grid; grid-template-columns: 44px 1fr; padding: 0 14px; }
+  .ln { color: var(--gray-faint); text-align: right; padding-right: 14px; user-select: none; }
+
+  .tok-k { color: #9D174D; }    /* keyword */
+  .tok-s { color: #065F46; }    /* string */
+  .tok-n { color: #0C4A6E; }    /* name */
+  .tok-c { color: var(--gray-subtle); font-style: italic; }
+  .tok-y { color: #B45309; }    /* yaml key */
+  .tok-p { color: #6D28D9; }    /* punct */
+  .tok-h { color: #18181B; font-weight: 700; }
+
+  .diff-add { background: #D4F0E3; color: #065F46; }
+  .diff-add::before { content: "+ "; color: #10A37F; font-weight: 600; }
+  .diff-del { background: #FFE4E6; color: #9F1239; text-decoration: line-through; text-decoration-color: rgba(225,29,72,0.4); }
+  .diff-del::before { content: "− "; color: #E11D48; font-weight: 600; }
+
+  /* Terminal — warm dark */
+  .term {
+    background: #1C1B18;
+    color: #F5EFE4;
+    border: 1px solid #3A3832;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .term-head {
+    background: #2A2824;
+    border-bottom: 1px solid #3A3832;
+    padding: 8px 12px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    color: #C4C0B2;
+  }
+  .term-body { padding: 14px 16px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.65; white-space: pre-wrap; }
+
+  .caret::after { content: "▍"; color: #10A37F; animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0 } }
+
+  /* Chat bubbles */
+  .bubble-me {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 13px;
+    font-size: 13px;
+  }
+  .bubble-ai {
+    background: #FEFEFE;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--teal);
+    border-radius: 10px;
+    padding: 10px 13px;
+    font-size: 13px;
+  }
+
+  .avatar {
+    width: 26px; height: 26px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #18181B;
+    color: #F7F4EE;
+    font-size: 10.5px; font-weight: 600;
+  }
+  .avatar-ai {
+    width: 28px; height: 28px; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #F7F4EE;
+    border: 1px solid var(--line);
+  }
+
+  .topbar {
+    background: rgba(247,244,238,.85);
+    backdrop-filter: blur(10px) saturate(1.1);
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* Section label — editorial, pencil-like underline */
+  .elabel {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase;
+    color: var(--gray-muted); font-weight: 600;
+  }
+  .elabel::before {
+    content: ""; width: 22px; height: 1px; background: var(--ink); display: inline-block;
+  }
+
+  /* Reveal */
+  .reveal { opacity: 0; transform: translateY(10px); transition: opacity .5s ease, transform .5s ease; }
+  .reveal.on { opacity: 1; transform: translateY(0); }
+
+  /* Divider label */
+  .divlabel {
+    display: flex; align-items: center; gap: 18px;
+    padding: 36px 20px;
+    max-width: 1240px; margin: 0 auto;
+  }
+  .divlabel > span {
+    color: var(--gray-muted); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.24em; font-weight: 600;
+    white-space: nowrap;
+  }
+  .divlabel hr { flex: 1; border: none; border-top: 1px solid var(--line); }
+
+  /* Link */
+  a.pretty {
+    color: #0D6E4F;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(16,163,127,.3);
+    transition: color .15s, border-color .15s;
+  }
+  a.pretty:hover { color: var(--ink); border-color: var(--ink); }
+
+  /* Callout */
+  .callout {
+    border-left: 3px solid; padding: 14px 18px;
+    background: var(--paper); border-radius: 0 8px 8px 0;
+    font-size: 13px;
+  }
+  .callout-tip   { border-color: #10A37F; background: #D4F0E3; }
+  .callout-note  { border-color: #0EA5E9; background: #E0F2FE; }
+  .callout-warn  { border-color: #D97706; background: #FEF3C7; }
+  .callout-danger{ border-color: #E11D48; background: #FFE4E6; }
+
+  hr.rule { border: none; border-top: 1px solid var(--line); }
+
+  /* Editorial initial-cap for the hero */
+  .drop-cap::first-letter {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 3.5em;
+    font-style: italic;
+    line-height: 0.9;
+    float: left;
+    margin: 0.08em 0.12em 0 -0.02em;
+    color: var(--teal);
+  }
+
+  /* Tree */
+  .tree { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--ink); line-height: 1.7; }
+  .tree .folder { color: var(--teal); }
+  .tree .md     { color: #9D174D; }
+  .tree .toml   { color: #B45309; }
+
+  /* Floating mini */
+  .mini {
+    position: fixed; right: 18px; bottom: 18px; z-index: 50;
+    width: 360px; max-width: calc(100vw - 32px);
+  }
+
+  /* Hero ascii grid */
+  .ascii-grid {
+    background-image: linear-gradient(to right, rgba(14,14,11,.04) 1px, transparent 1px),
+                      linear-gradient(to bottom, rgba(14,14,11,.04) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+
+  /* Pulse */
+  .pulse {
+    position: relative; width: 7px; height: 7px; border-radius: 999px;
+    background: var(--teal); box-shadow: 0 0 10px var(--teal);
+  }
+  .pulse::after {
+    content: ""; position: absolute; inset: -3px; border-radius: 999px;
+    border: 1px solid var(--teal); animation: ping 2s ease-out infinite;
+  }
+  @keyframes ping { 0%{transform:scale(.7);opacity:1} 80%,100%{transform:scale(2.2);opacity:0} }
+
+  .dots span {
+    display:inline-block; width:5px; height:5px; border-radius:999px;
+    background: var(--teal); margin:0 1.5px;
+    animation: bop 1.2s ease-in-out infinite;
+  }
+  .dots span:nth-child(2){animation-delay:.15s}
+  .dots span:nth-child(3){animation-delay:.3s}
+  @keyframes bop { 0%,100%{transform:translateY(0);opacity:.5} 50%{transform:translateY(-3px);opacity:1} }
+
+  .rotate-slow { animation: rot 40s linear infinite; transform-origin: center; }
+  @keyframes rot { to { transform: rotate(360deg) } }
+
+  /* Tooltip */
+  .tip { position: relative; }
+  .tip::after {
+    content: attr(data-tip);
+    position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: #F7F4EE; font-size: 11px; padding: 4px 8px; border-radius: 6px;
+    white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s;
+  }
+  .tip:hover::after { opacity: 1; }
+
+  /* Scrollbar */
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
+  *::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 999px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+
+  /* Editorial rule */
+  .rule-dashed { border: none; border-top: 1px dashed var(--line-strong); }
+
+  /* Sandbox level bar */
+  .sandbar {
+    display: flex; gap: 2px; align-items: center;
+  }
+  .sandbar > span { height: 6px; flex: 1; border-radius: 2px; background: var(--line); }
+  .sandbar > span.on { background: var(--teal); }
+  .sandbar > span.risky { background: #D97706; }
+  .sandbar > span.danger { background: #E11D48; }
+
+  /* Typewriter */
+  .typer {
+    overflow: hidden; white-space: nowrap;
+    border-right: 2px solid var(--teal);
+    animation: typ 4s steps(42, end) forwards, caret 0.9s steps(1) infinite;
+  }
+  @keyframes typ { from{width:0} to{width:100%} }
+  @keyframes caret { 50% { border-color: transparent; } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
+    "react/jsx-dev-runtime": "https://esm.sh/react@18.3.1/jsx-dev-runtime",
+    "react-dom": "https://esm.sh/react-dom@18.3.1",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+    "framer-motion": "https://esm.sh/framer-motion@11.3.24?external=react,react-dom",
+    "lucide-react": "https://esm.sh/lucide-react@0.445.0?external=react"
+  }
+}
+</script>
+<script src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"></script>
+<script>
+  Babel.registerPreset('react-classic', {
+    presets: [[Babel.availablePresets['react'], { runtime: 'classic' }]]
+  });
+</script>
+
+<script type="text/babel" data-type="module" data-presets="react-classic">
+import React, { useState, useEffect, useRef, useMemo } from "react";
+import { createRoot } from "react-dom/client";
+import { motion, AnimatePresence, useScroll, useTransform, useInView, useSpring } from "framer-motion";
+import {
+  Search, Bell, Plus, Command, Sparkles, Bot, MessageSquare, Feather, Wand2, Lightbulb, Zap, Flame, Star,
+  Package, Puzzle, Plug, ShieldCheck, ShieldAlert, Shield, Users, UserRound, Building2, Compass, Diamond, Palette,
+  Server, Database, Activity, FileText, ScrollText, ListChecks, Hammer, Library, Network,
+  Terminal, Code2, Braces, PanelsTopLeft, Orbit, Mountain, SquareTerminal, Globe, Monitor,
+  Clock, AlertTriangle, Info, CheckCircle2, CircleDot, FolderGit2, FileCode2, Workflow,
+  KeySquare, MousePointerClick, Eye, Copy, Link2, Hash, Rocket,
+  PlayCircle, BrainCircuit, Cloud, TestTube, Gavel, FileSearch, Filter, AlignLeft, Cog, Keyboard,
+  ChevronsRight, CornerDownRight, ChevronDown, ChevronRight, ArrowRight, ArrowUpRight, ArrowLeft,
+  Check, X, Play, GitPullRequest, GitBranch, GitCommit, GitMerge, Bug, BookOpen, Layers,
+  Cpu, Boxes, Wrench, LayoutGrid, Lock, LockOpen, Coins
+} from "lucide-react";
+
+/* ============================================================
+   BRAND MARKS
+   ============================================================ */
+const OpenAIMark = ({ size = 28, className = "" }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} className={className} fill="currentColor">
+    <path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zM3.6042 18.5169a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1358-1.4333zM2.3454 7.8338a4.485 4.485 0 0 1 2.3394-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3454 7.8338zm16.5963 3.8558L13.1038 8.3289 15.1192 7.1697a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.3927-.6813zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.6037-1.5026 2.6038 1.4979v2.9956l-2.5991 1.4979-2.6038-1.4979Z"/>
+  </svg>
+);
+
+const CodexGlyph = ({ size = 26, className = "" }) => (
+  <svg viewBox="0 0 32 32" width={size} height={size} className={className}>
+    <defs>
+      <linearGradient id="cdx" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#0D8E6E"/>
+        <stop offset="1" stopColor="#19C37D"/>
+      </linearGradient>
+    </defs>
+    <rect x="3" y="3" width="26" height="26" rx="6" fill="url(#cdx)"/>
+    <text x="16" y="21" textAnchor="middle" fontSize="14" fontWeight="700" fill="#fff" fontFamily="JetBrains Mono">{"{ }"}</text>
+  </svg>
+);
+
+const AnthropicMark = ({ size = 18, className = "" }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} className={className} fill="currentColor">
+    <path d="M17.3 3h-3.4L20 21h3.5L17.3 3zM8.7 3 0 21h3.4l1.7-4.3h7.9L14.8 21h3.4L11.6 3H8.7zm-2.6 10.5 2.6-6.8 2.6 6.8H6.1z"/>
+  </svg>
+);
+
+/* ============================================================
+   DATA
+   ============================================================ */
+const NAV = [
+  ["what","What"], ["history","History"], ["surfaces","Surfaces"], ["plans","Plans"], ["models","Models"],
+  ["loop","Agent loop"], ["approval","Approval modes"], ["sandbox","Sandboxes"],
+  ["cli","CLI"], ["slash","Slash cmds"], ["exec","codex exec"],
+  ["ide","IDE extension"], ["jetbrains","JetBrains"], ["cloud","Cloud agent"], ["app","Desktop app"],
+  ["agentsmd","AGENTS.md"], ["subagents","Subagents"], ["prompts","Custom prompts"],
+  ["mcp","MCP"], ["skills","Skills"], ["sdk","Agents SDK"], ["plugins","Plugins"],
+  ["github","GitHub integration"], ["whatsnew","What's new"], ["roles","By role"],
+  ["case","Case study"], ["resources","Resources"],
+];
+
+const SURFACES = [
+  { key:"cli", name:"Codex CLI", tag:"Terminal-native", Icon: Terminal,
+    blurb:"The canonical Codex interface. A REPL that reads your repo, edits files, runs commands, and delegates to MCP. Also runs non-interactively via `codex exec`.",
+    cmd:"npm i -g @openai/codex", star:"canonical",
+    url:"https://developers.openai.com/codex/cli" },
+  { key:"ide", name:"Codex IDE", tag:"VS Code + forks", Icon: Code2,
+    blurb:"Official extension for VS Code, Cursor, Windsurf — and every VS Code-compatible editor. Chat / Agent / Agent Full Access toggles, diff previews, cloud-handoff.",
+    cmd:"ext install openai.chatgpt", star:"popular",
+    url:"https://developers.openai.com/codex/ide" },
+  { key:"jb", name:"Codex for JetBrains", tag:"IDEA · PyCharm · Rider", Icon: PanelsTopLeft,
+    blurb:"Native integration for every JetBrains IDE since 2025.3. Sign in with ChatGPT, API key, or JetBrains AI subscription.",
+    cmd:"Plugins → Codex", star:"jvm native",
+    url:"https://plugins.jetbrains.com/" },
+  { key:"cloud", name:"ChatGPT Codex", tag:"chatgpt.com/codex", Icon: Cloud,
+    blurb:"The browser entry point. Each task spins up an ephemeral cloud sandbox preloaded with your repo. You review diffs, then merge.",
+    cmd:"chatgpt.com/codex", star:"zero-install",
+    url:"https://chatgpt.com/codex/" },
+  { key:"app", name:"Codex app", tag:"macOS + Windows", Icon: Monitor,
+    blurb:"Desktop app (April 2026 major update) with computer-use, in-app browser, 90+ plugins, multiple concurrent agents, PR review, remote SSH devboxes.",
+    cmd:"Download from openai.com/codex", star:"multi-agent",
+    url:"https://openai.com/codex/" },
+  { key:"mobile", name:"ChatGPT mobile", tag:"Codex on iOS/Android", Icon: Monitor,
+    blurb:"The ChatGPT app lets you kick off Codex tasks, review diffs, and chat about a branch. Great for overnight background runs you want to check.",
+    cmd:"App Store / Play", star:"on-the-go",
+    url:"https://chatgpt.com/" },
+  { key:"gh", name:"GitHub integration", tag:"@openai-codex[bot]", Icon: GitPullRequest,
+    blurb:"Tag Codex on issues and PR comments. It opens draft PRs, addresses review comments, and links back to its cloud session.",
+    cmd:"Install the GitHub App", star:"async",
+    url:"https://openai.com/codex/" },
+  { key:"sdk", name:"Agents SDK", tag:"Programmable",      Icon: Braces,
+    blurb:"Use Codex as a building block — write a Python / JS Agent with tools and use Codex as the model. Opens the door to bespoke automations.",
+    cmd:"pip install openai-agents", star:"custom",
+    url:"https://developers.openai.com/codex/guides/agents-sdk" },
+];
+
+const PLANS = [
+  { name:"Free",       price:"$0",   unit:"/ month", tone:"", who:"Evaluating. Quick tasks. Limited time Codex inclusion.",
+    includes:["ChatGPT free features","Limited Codex cloud usage","gpt-5 mini tier"], bestFor:"Trying Codex without committing." },
+  { name:"Go",         price:"$5",   unit:"/ month", tone:"", who:"Students, hobbyists.",
+    includes:["Codex with base usage","gpt-5-mini default","Basic cloud tasks"], bestFor:"Students + hobby." },
+  { name:"Plus",       price:"$20",  unit:"/ month", tone:"tag-teal", popular:true, who:"Individual devs. The default.",
+    includes:["Codex in CLI + IDE + cloud","GPT-5.5 access","3-hour + 5-hour usage windows","GitHub integration"], bestFor:"Most people." },
+  { name:"Pro $100",   price:"$100", unit:"/ month", tone:"tag-teal", who:"Heavy users. Runs agents all day.",
+    includes:["5× Plus Codex usage","Priority queueing","Longer task timeouts","Beta gating"], bestFor:"Codex-first builders." },
+  { name:"Pro $200",   price:"$200", unit:"/ month", tone:"tag-amber", who:"Many agents in flight.",
+    includes:["20× Plus usage","25× 5-hour window through May 31","Parallel cloud tasks","Direct support"], bestFor:"Power users." },
+  { name:"Business",   price:"$25",  unit:"/ user / month", tone:"tag-sky", who:"Startups + mid-market.",
+    includes:["Admin console","SSO","Audit log","No model training","Shared workspaces"], bestFor:"5+ dev teams." },
+  { name:"Enterprise", price:"Custom", unit:"contact sales", tone:"tag-ink", who:"Regulated enterprises.",
+    includes:["Dedicated infra option","Custom retention","Private connectors","Private Codex deployment","SAML + SCIM + DLP"], bestFor:"Fortune 500s." },
+];
+
+const MODELS = [
+  { key:"gpt55",  name:"GPT-5.5",         house:"OpenAI", mult:"default", body:"Recommended for most tasks. Strong tool use, computer-use, long-horizon agent work.", when:"Daily driver. Hard problems. Agent mode." },
+  { key:"gpt54",  name:"GPT-5.4",         house:"OpenAI", mult:"1×",      body:"Experimental 1M-token context. Strong on long-horizon workflows.", when:"Whole-repo reads. Multi-app workflows." },
+  { key:"gpt53c", name:"GPT-5.3-Codex",   house:"OpenAI", mult:"1×",      body:"Code-tuned. Low hallucination on diffs.", when:"Multi-file refactors. Code-first workflows." },
+  { key:"gpt5m",  name:"GPT-5 mini",      house:"OpenAI", mult:"0.25×",   body:"Cheap reasoning. Great for fast classification + routing.", when:"Plans. Summaries. Cheap agents." },
+  { key:"o5p",    name:"o5-pro",          house:"OpenAI", mult:"3×",      body:"Reasoning-first. Long chain-of-thought for hard bugs.", when:"Architecture. Toughest bugs." },
+  { key:"o4m",    name:"o4-mini",         house:"OpenAI", mult:"0.33×",   body:"Classic fast reasoning. Still excellent.", when:"Quick clarity on messy code." },
+  { key:"opus47", name:"Claude Opus 4.7", house:"Anthropic", mult:"via API", body:"Third-party models via BYOK + Agents SDK.", when:"BYOK workflows." },
+  { key:"sonnet46",name:"Claude Sonnet 4.6", house:"Anthropic", mult:"via API", body:"Swap via Agents SDK.", when:"Mixed-model routing." },
+];
+
+const LOOP_STEPS = [
+  { t:"Read",    d:"Scan the repo. Use ripgrep, file-tree, search, and @docs for fast context gathering." },
+  { t:"Plan",    d:"Write a short plan in context. In /plan mode this plan is surfaced for your approval." },
+  { t:"Edit",    d:"Apply multi-file edits inside the sandbox. Diffs stage for review (or auto-apply in --full-auto)." },
+  { t:"Run",     d:"Execute tools — bash, tests, MCP servers, git — gated by your sandbox + approval policy." },
+  { t:"Observe", d:"Read command output, including failures. Pull stack traces back into context." },
+  { t:"Iterate", d:"Fix, re-run, re-read. Stop when goal met, turn budget exhausted, or you say stop." },
+];
+
+const APPROVAL_MODES = [
+  { name:"untrusted",      risk:1, color:"tag-teal", body:"Codex asks before every edit or command outside a trusted set. Maximum caution.", cmd:"--ask-for-approval untrusted" },
+  { name:"on-failure",     risk:1, color:"tag-teal", body:"Codex proceeds autonomously until a command fails, then asks you what to do.", cmd:"--ask-for-approval on-failure" },
+  { name:"on-request",     risk:2, color:"tag-teal", body:"Default for --full-auto. Codex asks only when it leaves the sandbox, touches the network, or runs a risky command.", cmd:"--ask-for-approval on-request" },
+  { name:"never",          risk:3, color:"tag-amber", body:"Codex never asks. Pairs with workspace-write or lower sandboxes.", cmd:"--ask-for-approval never" },
+];
+
+const SANDBOX_MODES = [
+  { name:"read-only",       risk:1, color:"tag-teal", body:"Codex may read any file but may not write. Ideal for explain / review.", cmd:"--sandbox read-only" },
+  { name:"workspace-write", risk:2, color:"tag-teal", body:"Codex may write anywhere inside the current repo. Network disabled. Nothing outside the repo is reachable.", cmd:"--sandbox workspace-write" },
+  { name:"trusted",         risk:3, color:"tag-amber", body:"Codex may write + reach network inside the workspace. Good for tasks that need to install deps.", cmd:"--sandbox trusted" },
+  { name:"danger-full-access", risk:4, color:"tag-rose", body:"Full host access. Writes outside the repo, arbitrary network, no guardrails. Use only in ephemeral VMs.", cmd:"--sandbox danger-full-access" },
+];
+
+const SLASH = [
+  { cmd:"/model",        what:"List models; switch the active model mid-conversation." },
+  { cmd:"/plan",         what:"Switch into plan mode. Codex writes a plan and waits for your sign-off before editing." },
+  { cmd:"/fast",         what:"Toggle fast responses (smaller model, no heavy tool use) — /fast on | off | status." },
+  { cmd:"/personality",  what:"Switch conversational tone without rewriting the prompt." },
+  { cmd:"/copy",         what:"Copy the last response to your clipboard." },
+  { cmd:"/status",       what:"Show model, approval policy, writable roots, token usage." },
+  { cmd:"/experimental", what:"Toggle experimental features (Apps, Smart Approvals, Skills)." },
+  { cmd:"/clear",        what:"Clear transcript, reset session, start fresh." },
+  { cmd:"/mcp",          what:"List connected MCP servers and their tools." },
+  { cmd:"/sandbox",      what:"Switch sandbox mode mid-session (read-only / workspace-write / trusted)." },
+  { cmd:"/approval",     what:"Switch approval mode mid-session (untrusted / on-failure / on-request / never)." },
+  { cmd:"/resume",       what:"Resume the most recent saved session." },
+  { cmd:"/review",       what:"Ask Codex to review the current staged / branch diff." },
+  { cmd:"/save <name>",  what:"Persist the conversation under a named key." },
+  { cmd:"/load <name>",  what:"Resume a saved conversation." },
+];
+
+const CLI_CMDS = [
+  { cmd:"codex",                         what:"Launch the interactive REPL in $PWD." },
+  { cmd:"codex exec \"<prompt>\"",       what:"One-shot. Non-interactive. Pipes final result to stdout. Great for CI." },
+  { cmd:"codex exec --full-auto",        what:"One-shot with ask-for-approval=on-request + sandbox=workspace-write." },
+  { cmd:"codex exec --dangerously-bypass-approvals-and-sandbox", what:"Escape hatch: never ask, full host. For ephemeral VMs only." },
+  { cmd:"codex review <branch>",         what:"Ask Codex to review a branch (like a PR reviewer) and print comments." },
+  { cmd:"codex resume",                  what:"Resume the most recent saved session by id." },
+  { cmd:"codex login",                   what:"Sign in with your ChatGPT account or an API key." },
+  { cmd:"codex config",                  what:"Print effective config.toml after layering global + project + flags." },
+  { cmd:"codex plugin marketplace add <src>", what:"Install a plugin marketplace from GitHub, git URL, or local dir." },
+  { cmd:"codex plugin install <name>",   what:"Install a plugin (bundles MCPs, skills, agents)." },
+  { cmd:"codex mcp list",                what:"List MCP servers loaded in the current config." },
+  { cmd:"codex mcp call <server> <tool>",what:"Manually invoke an MCP tool — great for debugging." },
+];
+
+const MCP_EXAMPLES = [
+  { name:"GitHub",     who:"OpenAI-recommended", does:"Issues, PRs, code search, actions, releases.", url:"https://github.com/github/github-mcp-server" },
+  { name:"Postgres",   who:"Community",          does:"Safe read-only queries against a dev database.", url:"https://github.com/modelcontextprotocol/servers/tree/main/src/postgres" },
+  { name:"Playwright", who:"Microsoft",          does:"Browser automation. Navigate, click, assert.",   url:"https://github.com/microsoft/playwright-mcp" },
+  { name:"Linear",     who:"Linear",             does:"List issues, create, comment, move states.",     url:"https://linear.app/" },
+  { name:"Sentry",     who:"Sentry",             does:"Query errors, assign, resolve.",                  url:"https://github.com/getsentry/sentry-mcp" },
+  { name:"Notion",     who:"Notion",             does:"Read/write pages, query DBs.",                    url:"https://developers.notion.com/docs/mcp" },
+  { name:"Figma",      who:"Figma",              does:"Fetch frames as JSON for design-to-code.",         url:"https://www.figma.com/developers/mcp" },
+  { name:"Atlassian",  who:"Atlassian",          does:"Jira + Confluence.",                               url:"https://www.atlassian.com/" },
+];
+
+const SUBAGENTS = [
+  { name:"researcher",    role:"Read-only. Web search enabled. Summarizes findings into the main conversation.", snippet:"model = \"gpt-5.4\"\nsandbox = \"read-only\"\napproval = \"never\"\nmcp_servers = [\"web\"]" },
+  { name:"implementer",   role:"Full editing + testing. Does the work, reports back.", snippet:"model = \"gpt-5.5\"\nsandbox = \"workspace-write\"\napproval = \"on-request\"" },
+  { name:"reviewer",      role:"Read-only. Reviews a diff or a PR and writes a report.", snippet:"model = \"o5-pro\"\nsandbox = \"read-only\"\ntask = \"code review\"" },
+  { name:"debugger",      role:"Reproduces bugs, reads logs, proposes a minimal fix.", snippet:"model = \"gpt-5.5\"\nsandbox = \"workspace-write\"\napproval = \"on-failure\"" },
+  { name:"security-audit",role:"Reads for secrets / OWASP issues / SQLi. Writes a report; never edits.", snippet:"model = \"o5-pro\"\nsandbox = \"read-only\"\ntools = [\"rg\", \"trufflehog\"]" },
+  { name:"migrator",      role:"Schema + code migrations. Writes forward + down. Runs dry-run first.", snippet:"model = \"gpt-5.3-codex\"\nsandbox = \"workspace-write\"\napproval = \"on-request\"" },
+];
+
+const PLUGINS = [
+  { name:"GitHub",      cat:"VCS",  body:"First-party. Issues, PRs, reviews, actions, code search." },
+  { name:"Linear",      cat:"PM",   body:"Ticket linking, state moves, comment threads in chat." },
+  { name:"Jira",        cat:"PM",   body:"Enterprise ticketing + attachments." },
+  { name:"Figma",       cat:"Design", body:"Fetch frames, map to components." },
+  { name:"Playwright",  cat:"E2E",  body:"Browser control for visual QA and end-to-end flows." },
+  { name:"Postgres",    cat:"DB",   body:"Safe read-only queries + schema inspection." },
+  { name:"Sentry",      cat:"Obs",  body:"Errors, performance issues, replays." },
+  { name:"Datadog",     cat:"Obs",  body:"Metrics, logs, traces." },
+  { name:"Stripe",      cat:"Pay",  body:"Pricing / checkout / subscription helpers." },
+  { name:"Notion",      cat:"Docs", body:"Read/write pages for specs and RFCs." },
+  { name:"Slack",       cat:"Comms",body:"Post PR summaries, task updates." },
+  { name:"Drive",       cat:"Docs", body:"Google Drive search + attachments." },
+  { name:"Atlassian",   cat:"PM",   body:"Confluence + Jira one-plugin bundle." },
+  { name:"HubSpot",     cat:"CRM",  body:"Lead / deal / activity objects as tools." },
+  { name:"Salesforce",  cat:"CRM",  body:"Enterprise CRM integration." },
+];
+
+const CONFIG_KEYS = [
+  { key:"model", body:"Model to use. Defaults to gpt-5.5." },
+  { key:"model_reasoning_effort", body:"low | medium | high. Trades tokens for thoroughness." },
+  { key:"sandbox_mode", body:"read-only | workspace-write | trusted | danger-full-access." },
+  { key:"approval_policy", body:"untrusted | on-failure | on-request | never." },
+  { key:"writable_roots", body:"Extra absolute paths Codex may write to (arrays)." },
+  { key:"mcp_servers", body:"Map of MCP servers available to this profile." },
+  { key:"skills", body:"Directories to scan for Agent Skills." },
+  { key:"project_doc_fallback_filenames", body:"Names to look for if AGENTS.md is missing (CLAUDE.md, etc.)." },
+  { key:"profile", body:"Named profile selected by --profile <name>." },
+];
+
+const SHORTCUTS = [
+  { k:"⌃ C",       d:"Interrupt the current agent turn (press twice to exit)." },
+  { k:"⌃ D",       d:"Exit Codex." },
+  { k:"↑ / ↓",     d:"Walk through your previous prompts." },
+  { k:"⌃ R",       d:"Reverse-search through prompt history." },
+  { k:"⇧ ⏎",       d:"Newline in the composer (without sending)." },
+  { k:"⏎",         d:"Send the prompt." },
+  { k:"⌃ L",       d:"Clear the visible terminal (keeps the session)." },
+  { k:"⌘ K (IDE)", d:"Inline edit on the selection (in the IDE extension)." },
+  { k:"⌘ ⇧ I (IDE)", d:"Open Codex chat sidebar." },
+];
+
+const WHATSNEW = [
+  { date:"Apr 23, 2026", tag:"MODEL",  title:"GPT-5.5 live · 400K context",
+    body:"OpenAI's newest frontier. Available in Codex for Plus/Pro/Business/Enterprise/Edu/Go plans. Understands multi-step tasks faster; carries more work autonomously." },
+  { date:"Apr 23, 2026", tag:"MODEL",  title:"GPT-5.2-Codex released",
+    body:"Dedicated coding model. SOTA on SWE-Bench Pro and Terminal-Bench 2.0. For complex, real-world software engineering tasks." },
+  { date:"Apr 23, 2026", tag:"IMAGE",  title:"ChatGPT Images 2",
+    body:"Higher-quality image generation — available in Codex for mockups, diagrams, and UI illustrations." },
+  { date:"Apr 2026",     tag:"MODELS", title:"GPT-5.5 default", body:"OpenAI's newest frontier model is now Codex's recommended default across CLI, IDE, and cloud." },
+  { date:"Apr 2026", tag:"APP",      title:"Desktop app v2 · computer-use + 90+ plugins", body:"Codex app on macOS + Windows gains computer-use, an in-app browser, SSH devboxes, multi-file PR review, and 90+ plugins." },
+  { date:"Apr 2026", tag:"BILLING",  title:"Token-based billing", body:"On April 2, 2026 Codex pricing aligned to API token usage instead of per-message. Affects Plus / Pro / Business / new Enterprise." },
+  { date:"Apr 2026", tag:"BILLING",  title:"ChatGPT Pro $100 tier", body:"A new Pro tier at $100/mo slots between Plus and Pro $200, with 5× Plus Codex usage (10× through May 31)." },
+  { date:"Mar 2026", tag:"MODELS",   title:"GPT-5.4 in Codex", body:"Experimental 1M-context flagship landed in Codex for long-horizon, cross-app workflows." },
+  { date:"Mar 2026", tag:"USAGE",    title:"2M weekly active users", body:"Codex crosses 2M weekly actives and is positioned as a broader enterprise agent platform." },
+  { date:"Feb 2026", tag:"MULTI",    title:"Codex alongside other agents in VS Code", body:"VS Code supports running multiple agentic extensions concurrently — Codex, Claude Code, Copilot in the same editor." },
+  { date:"Jan 2026", tag:"JB",       title:"JetBrains extension ships", body:"Native Codex integration for IntelliJ, PyCharm, WebStorm, Rider, and others (from 2025.3 upward)." },
+  { date:"Jan 2026", tag:"CLI",      title:"Plugin marketplace", body:"`codex plugin marketplace` consolidates plugin management; install from GitHub, git URLs, local dirs." },
+  { date:"Dec 2025", tag:"SUBAGENT", title:"Subagent orchestration GA", body:"Main agent can spawn isolated subagents with custom models, sandboxes, and tools." },
+  { date:"Nov 2025", tag:"AGENTSMD", title:"AGENTS.override.md", body:"Directory-scoped overrides let you specialize Codex behavior per area of a repo." },
+  { date:"Oct 2025", tag:"SDK",      title:"Codex in the Agents SDK", body:"Use Codex as a model in the Agents SDK for custom automations." },
+];
+
+const ROLES = [
+  { name:"Frontend engineer", Icon: Palette,
+    daily:["Codex IDE in VS Code / Cursor","@file + AGENTS.md for style","Figma plugin for design-to-code","Subagent for visual-review"],
+    power:"Turn a Figma frame into an accessible component + tests." },
+  { name:"Backend engineer", Icon: Server,
+    daily:["Codex CLI for long refactors","Postgres MCP for safe queries","`codex exec` in CI","GitHub plugin for PR loops"],
+    power:"Issue → PR → merged in one terminal session." },
+  { name:"DevOps / SRE", Icon: Activity,
+    daily:["CLI with workspace-write sandbox","Datadog MCP for triage","`codex review` on risky PRs","Computer-use for console workflows"],
+    power:"Failing run → explained, patched, redeployed in one thread." },
+  { name:"Security engineer", Icon: ShieldAlert,
+    daily:["security-audit subagent","read-only sandbox","danger-full-access sandbox only in VMs","Codex as reviewer on every PR"],
+    power:"Threat-model PRs at merge time, not weekly." },
+  { name:"Data / ML", Icon: BrainCircuit,
+    daily:["GPT-5.4 for large notebooks","Notebook subagent","Hugging Face / Drive plugin","Computer-use for Jupyter UIs"],
+    power:"Parquet snapshot → dashboard in one afternoon." },
+  { name:"Engineering manager", Icon: Users,
+    daily:["`codex review` on each PR","AGENTS.md governance","Cloud agent mobile review","Weekly /review runs"],
+    power:"Cross-squad PR quality without a Friday review meeting." },
+  { name:"Product manager", Icon: Compass,
+    daily:["Codex cloud on a repo","Notion / Linear plugins","Plan mode for RFCs","Subagent for competitive scans"],
+    power:"PRDs that compile — tested against the actual code." },
+  { name:"Platform / infra", Icon: Server,
+    daily:["Private MCP endpoints","Enterprise custom connectors","`codex exec` scripts in CI","AGENTS.override.md per service"],
+    power:"Internal-tooling agents consistent across 30 repos." },
+];
+
+const ICONS_BY_HOUSE = {
+  OpenAI:    () => <OpenAIMark size={14} />,
+  Anthropic: () => <AnthropicMark size={14} />,
+};
+
+/* ============================================================
+   PRIMITIVES
+   ============================================================ */
+function SectionHeader({ num, eyebrow, title, sub, right }) {
+  return (
+    <div className="flex items-end justify-between gap-6 flex-wrap">
+      <div className="max-w-3xl">
+        <div className="mono text-[11px] text-gray-subtle mb-2">§ {num}</div>
+        <div className="elabel mb-3">{eyebrow}</div>
+        <h2 className="display text-[44px] leading-[1.05] tracking-tight text-ink">{title}</h2>
+        {sub && <p className="mt-4 text-[15.5px] text-gray-fg leading-relaxed max-w-2xl serif">{sub}</p>}
+      </div>
+      {right}
+    </div>
+  );
+}
+function Tag({ children, tone = "", className = "" }) {
+  return <span className={"tag " + tone + " " + className}>{children}</span>;
+}
+function Divider({ label }) {
+  return (<div className="divlabel"><span>{label}</span><hr/></div>);
+}
+function Panel({ title="file", icon=<FileCode2 size={13}/>, chip=null, lines=[] }) {
+  return (
+    <div className="panel">
+      <div className="panel-head">
+        {icon}
+        <span className="mono text-ink">{title}</span>
+        {chip}
+        <div className="ml-auto flex items-center gap-2 text-gray-subtle">
+          <button className="tip" data-tip="Copy"><Copy size={12}/></button>
+          <button className="tip" data-tip="Open"><ArrowUpRight size={12}/></button>
+        </div>
+      </div>
+      <div className="panel-body">
+        {lines.map((l, i) => (
+          <div className="line" key={i}>
+            <span className="ln">{i+1}</span>
+            <span dangerouslySetInnerHTML={{__html: l || "&nbsp;"}} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+function Chat({ q, a, thinking=false }) {
+  return (
+    <div className="space-y-2">
+      {q && (
+        <div className="flex items-start gap-2">
+          <div className="avatar shrink-0">EC</div>
+          <div className="bubble-me flex-1">{q}</div>
+        </div>
+      )}
+      <div className="flex items-start gap-2">
+        <div className="avatar-ai shrink-0"><CodexGlyph size={16}/></div>
+        <div className="bubble-ai flex-1">
+          {thinking ? <span className="flex items-center gap-2 text-gray-muted"><span>codex is thinking</span><span className="dots"><span/><span/><span/></span></span> : a}
+        </div>
+      </div>
+    </div>
+  );
+}
+function useReveal() {
+  useEffect(() => {
+    const io = new IntersectionObserver((es) => {
+      es.forEach(e => { if (e.isIntersecting) e.target.classList.add("on"); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+function Nav({ activeId }) {
+  return (
+    <div className="topbar sticky top-0 z-40">
+      <div className="max-w-[1240px] mx-auto flex items-center gap-4 px-5 py-3">
+        <div className="flex items-center gap-2.5">
+          <OpenAIMark size={22} className="text-ink"/>
+          <span className="display text-[15px]">Codex</span>
+          <span className="text-gray-muted text-[13px] hidden md:inline serif">/ field guide</span>
+        </div>
+        <div className="hidden lg:flex items-center gap-1 ml-4 overflow-x-auto max-w-[700px]">
+          {NAV.slice(0, 9).map(([id, label]) => (
+            <a key={id} href={"#"+id}
+               className={"text-[12.5px] px-2.5 py-1 rounded-md whitespace-nowrap transition " +
+                 (activeId === id ? "bg-cream text-ink font-semibold" : "text-gray-muted hover:text-ink hover:bg-cream")}>
+              {label}
+            </a>
+          ))}
+        </div>
+        <div className="ml-auto flex items-center gap-2">
+          <button className="btn"><Search size={13}/> <span className="hidden md:inline">Search</span> <span className="kbd ml-1">⌘K</span></button>
+          <button className="btn-teal btn">Try Codex</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+function Hero() {
+  const [step, setStep] = useState(0);
+  const demo = [
+    { who:"me", t:"fix the flaky test in tests/billing/webhook.spec.ts" },
+    { who:"ai", t:"Reading the spec + the handler. The flake is in the timestamp tolerance. Proposing a patch that aligns both on the fixture clock. Running in workspace-write sandbox." },
+    { who:"me", t:"yes, also cover the idempotency key path" },
+    { who:"ai", t:"Patched. Added 2 tests — duplicate event + signature mismatch. 42/42 pass. Draft PR opened via the GitHub plugin." },
+  ];
+  useEffect(() => {
+    const t = setInterval(() => setStep(s => (s+1) % (demo.length+1)), 2600);
+    return () => clearInterval(t);
+  }, []);
+  const heroRef = useRef(null);
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+  const blobTealY = useTransform(scrollYProgress, [0, 1], [0, -120]);
+  const blobAmberY = useTransform(scrollYProgress, [0, 1], [0, 80]);
+  return (
+    <section ref={heroRef} className="relative overflow-hidden">
+      <div className="absolute inset-0 ascii-grid pointer-events-none" />
+      {/* Parallax accent blobs */}
+      <motion.div style={{ y: blobTealY }} className="absolute top-40 -left-40 w-[460px] h-[460px] rounded-full opacity-25 blur-3xl pointer-events-none" />
+      <motion.div style={{ y: blobAmberY }} className="absolute -bottom-20 right-0 w-[340px] h-[340px] rounded-full opacity-15 blur-3xl pointer-events-none" />
+      <div className="absolute top-40 -left-40 w-[460px] h-[460px] rounded-full opacity-25 blur-3xl pointer-events-none" style={{background:"#10A37F"}}/>
+      <div className="absolute -bottom-20 right-0 w-[340px] h-[340px] rounded-full opacity-15 blur-3xl pointer-events-none" style={{background:"#D97706"}}/>
+
+      <div className="relative max-w-[1240px] mx-auto px-5 pt-20 pb-28">
+        <div className="grid lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-7">
+            <div className="flex items-center gap-2 mb-6 flex-wrap">
+              <Tag tone="tag-teal"><Sparkles size={11}/> Codex · Spring 2026</Tag>
+              <Tag tone="tag-ink">GPT-5.5 default</Tag>
+              <Tag><Cloud size={11}/> 2M+ weekly actives</Tag>
+            </div>
+            <h1 className="display text-[80px] leading-[0.95] tracking-tight text-ink">
+              <span className="serif italic text-teal-1">OpenAI</span><br/>
+              Codex.<br/>
+              <span className="text-gray-muted font-normal">In depth.</span>
+            </h1>
+            <p className="mt-6 text-[17px] text-gray-fg leading-relaxed max-w-[600px]">
+              Codex is OpenAI's coding agent — a family of interfaces that share one model layer, one approval model, one sandbox story. This guide takes you from <span className="mono text-teal-2">codex</span> at your prompt to tagging <span className="mono text-teal-2">@openai-codex</span> on an issue and getting a PR back.
+            </p>
+            <div className="mt-8 flex items-center gap-3 flex-wrap">
+              <a href="#what" className="btn-teal btn"><Sparkles size={13}/> Try Codex</a>
+              <a href="#surfaces" className="btn"><ArrowRight size={13}/> Start reading</a>
+              <div className="flex items-center gap-2 text-gray-muted text-[13px] ml-2">
+                <Clock size={13}/> ~2 hour read · 27 sections
+              </div>
+            </div>
+
+            <div className="mt-10 grid grid-cols-3 gap-3 max-w-[540px]">
+              {[{n:"8",l:"frontier models"},{n:"8",l:"surfaces"},{n:"90+",l:"plugins"}].map((s,i)=>(
+                <div key={i} className="card p-4">
+                  <div className="display text-4xl grad-teal">{s.n}</div>
+                  <div className="text-[11px] text-gray-muted uppercase tracking-wider mt-1">{s.l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Terminal-native hero demo */}
+          <div className="lg:col-span-5">
+            <div className="term">
+              <div className="term-head">
+                <span className="flex gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full" style={{background:"#FF5F57"}}/>
+                  <span className="w-2.5 h-2.5 rounded-full" style={{background:"#FEBC2E"}}/>
+                  <span className="w-2.5 h-2.5 rounded-full" style={{background:"#29C840"}}/>
+                </span>
+                <span className="ml-2">engineering-core · api · codex</span>
+                <span className="ml-auto flex items-center gap-1.5 text-[11px]" style={{color:"#10A37F"}}>
+                  <span className="pulse"/> gpt-5.5
+                </span>
+              </div>
+              <div className="term-body min-h-[360px]">
+                <div style={{color:"#10A37F"}}>$</div>
+                <div className="mt-[-20px] ml-4">codex</div>
+                <div className="text-[#C4C0B2] text-[11px] mt-1">codex 0.63.1 · approval=on-request · sandbox=workspace-write</div>
+                <div className="my-2" style={{borderTop:"1px dashed #3A3832"}}/>
+                {demo.slice(0, step).map((m, i) => (
+                  <motion.div key={i} initial={{opacity:0}} animate={{opacity:1}} className="mb-3">
+                    {m.who === "me" ? (
+                      <div>
+                        <span style={{color:"#10A37F"}}>{">"} </span>
+                        <span>{m.t}</span>
+                      </div>
+                    ) : (
+                      <div className="ml-0">
+                        <span style={{color:"#FBBF24"}}>codex</span>
+                        <span style={{color:"#8B8B82"}}> · </span>
+                        <span>{m.t}</span>
+                      </div>
+                    )}
+                  </motion.div>
+                ))}
+                {step === demo.length && (
+                  <div className="mt-3 pt-2" style={{borderTop:"1px dashed #3A3832", color:"#10A37F"}}>
+                    ✓ PR #482 opened via github plugin
+                  </div>
+                )}
+                <div className="mt-2"><span style={{color:"#10A37F"}}>{">"} </span><span className="caret"/></div>
+              </div>
+            </div>
+            <div className="mt-3 flex items-center justify-end gap-2 text-[11px] text-gray-muted">
+              <Terminal size={11}/> codex CLI · typical turn ~12s on gpt-5.5
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   1. WHAT
+   ============================================================ */
+function WhatSection() {
+  const shapes = [
+    { Icon: Terminal, title:"CLI agent",     body:"The canonical surface. REPL in your shell, or `codex exec` in scripts." },
+    { Icon: Code2,    title:"IDE extension", body:"VS Code, Cursor, Windsurf, JetBrains — same agent, native diffs." },
+    { Icon: Cloud,    title:"Cloud agent",   body:"chatgpt.com/codex. Each task runs in a fresh sandboxed VM with your repo." },
+    { Icon: Monitor,  title:"Desktop app",   body:"Multi-agent dashboard, computer-use, in-app browser, SSH devboxes." },
+    { Icon: GitPullRequest, title:"GitHub bot", body:"Tag the bot on issues + PR comments for async work that lands as draft PRs." },
+    { Icon: Braces,   title:"Agents SDK",    body:"Use Codex as a programmable model behind your own agent code." },
+  ];
+  return (
+    <section id="what" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="01" eyebrow="What Codex actually is" title="Six shapes, one subscription."
+          sub="People say 'Codex' and mean different things. All six are real, all six ship. They share your account, your AGENTS.md, your MCP servers, and the same underlying models." />
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-10">
+          {shapes.map((s, i) => (
+            <div key={i} className="card card-hover p-6 reveal">
+              <div className="w-10 h-10 rounded-lg bg-cream border border-line flex items-center justify-center mb-4">
+                <s.Icon size={18} className="text-teal-1"/>
+              </div>
+              <div className="display text-xl text-ink mb-2">{s.title}</div>
+              <div className="text-[13.5px] text-gray-fg leading-relaxed">{s.body}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="grid lg:grid-cols-3 gap-5 mt-10">
+          <div className="lg:col-span-2">
+            <Panel title="what-you-feel.md" icon={<BookOpen size={13}/>} lines={[
+              '<span class="tok-h"># What you feel, day one</span>',
+              '',
+              '<span class="tok-c"># You install once.</span>',
+              '<span class="tok-p">$</span> npm i -g <span class="tok-s">@openai/codex</span>',
+              '',
+              '<span class="tok-c"># You sign in.</span>',
+              '<span class="tok-p">$</span> codex login',
+              '',
+              '<span class="tok-c"># You drop into a REPL inside your repo.</span>',
+              '<span class="tok-p">$</span> codex',
+              '<span class="tok-k">codex</span> 0.63.1 · sandbox=workspace-write · approval=on-request',
+              '',
+              '<span class="tok-c"># You describe the task.</span>',
+              '<span class="tok-s">"add a dry-run flag to the importer + tests"</span>',
+              '',
+              '<span class="tok-c"># Codex reads files, writes a plan, edits, runs tests.</span>',
+              '<span class="tok-c"># When it needs network or to leave the sandbox, it asks.</span>',
+            ]}/>
+          </div>
+          <div className="space-y-3">
+            <div className="callout callout-tip">
+              <div className="flex items-start gap-2">
+                <Sparkles size={14} className="text-teal-1 mt-0.5"/>
+                <div>
+                  <div className="font-semibold text-[13px] mb-1 text-ink">The mental model</div>
+                  <div className="text-[12.5px] text-gray-fg">One subscription, six surfaces. Approval + sandbox mode travels everywhere. AGENTS.md governs behavior anywhere.</div>
+                </div>
+              </div>
+            </div>
+            <div className="callout callout-note">
+              <div className="flex items-start gap-2">
+                <Info size={14} className="text-sky-1 mt-0.5"/>
+                <div>
+                  <div className="font-semibold text-[13px] mb-1 text-ink">The shift, 2025 → 2026</div>
+                  <div className="text-[12.5px] text-gray-fg">Cloud preview (May '25) → CLI GA → IDE extension → JetBrains → Desktop app v2 with computer-use (Apr '26).</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   2. HISTORY
+   ============================================================ */
+function HistorySection() {
+  const ts = [
+    { t:"Aug 2021", e:"Original Codex API", d:"OpenAI's first code model, powered the initial GitHub Copilot." },
+    { t:"Mar 2023", e:"Codex API retired", d:"Superseded by GPT-3.5 / GPT-4, which were better at code too." },
+    { t:"May 2025", e:"Codex (agent) research preview", d:"A cloud-native coding agent in ChatGPT. Sandboxed VMs. Async tasks." },
+    { t:"Aug 2025", e:"Codex CLI + IDE extension", d:"Same agent, local surfaces. Unified account, config, sandbox model." },
+    { t:"Oct 2025", e:"Agents SDK integration", d:"Codex becomes a model you can use in the OpenAI Agents SDK." },
+    { t:"Jan 2026", e:"JetBrains extension", d:"First-class IntelliJ / PyCharm / Rider support." },
+    { t:"Mar 2026", e:"GPT-5.4 · 1M context", d:"Long-horizon agent runs across apps." },
+    { t:"Apr 2026", e:"Desktop app v2 + GPT-5.5 + 90+ plugins", d:"Computer-use, in-app browser, SSH devboxes, new Pro $100 tier." },
+  ];
+  return (
+    <section id="history" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="02" eyebrow="Quick history" title="Two Codexes, one name."
+          sub="The name 'Codex' has been reused. The original 2021 code model is gone; what shipped in May 2025 is an autonomous coding agent that rides on modern GPT-5 models. Here's the short arc." />
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
+          {ts.map((it, i) => (
+            <div key={i} className="card p-5 reveal">
+              <div className="mono text-[11.5px] text-teal-1 mb-2">{it.t}</div>
+              <div className="display text-[15px] text-ink mb-1.5">{it.e}</div>
+              <div className="text-[12.5px] text-gray-fg leading-relaxed">{it.d}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   3. SURFACES
+   ============================================================ */
+function SurfacesSection() {
+  const [active, setActive] = useState(SURFACES[0].key);
+  const cur = SURFACES.find(s => s.key === active);
+  const CurI = cur.Icon;
+  return (
+    <section id="surfaces" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="03" eyebrow="Where Codex lives" title="Eight surfaces, one account."
+          sub="CLI. IDE. JetBrains. Cloud. Desktop. Mobile. GitHub bot. Agents SDK. Same credentials, same AGENTS.md, same models, same sandbox model." />
+        <div className="mt-10 grid lg:grid-cols-12 gap-5">
+          <div className="lg:col-span-5 space-y-1.5">
+            {SURFACES.map((s) => {
+              const I = s.Icon;
+              return (
+                <button key={s.key} onClick={() => setActive(s.key)}
+                  className={"w-full text-left flex items-center gap-3 px-3 py-3 rounded-md border transition " +
+                    (active === s.key
+                      ? "bg-paper border-ink shadow-paper"
+                      : "border-transparent hover:bg-paper hover:border-line")}>
+                  <div className="w-9 h-9 rounded-md bg-cream border border-line flex items-center justify-center shrink-0">
+                    <I size={16}/>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[13.5px] font-semibold text-ink">{s.name}</div>
+                    <div className="text-[11.5px] text-gray-muted truncate">{s.tag}</div>
+                  </div>
+                  <Tag>{s.star}</Tag>
+                </button>
+              );
+            })}
+          </div>
+          <div className="lg:col-span-7">
+            <div className="card p-7">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-14 h-14 rounded-lg bg-cream border border-line flex items-center justify-center">
+                  <CurI size={22} className="text-teal-1"/>
+                </div>
+                <div>
+                  <div className="display text-2xl text-ink">{cur.name}</div>
+                  <div className="text-[13px] text-gray-muted">{cur.tag}</div>
+                </div>
+                <Tag tone="tag-teal" className="ml-auto"><Sparkles size={11}/> {cur.star}</Tag>
+              </div>
+              <p className="text-[14.5px] text-gray-fg leading-relaxed serif">{cur.blurb}</p>
+              <div className="mt-4 mono text-[12.5px] px-3 py-2 rounded-md bg-cream border border-line text-teal-2">
+                {cur.cmd}
+              </div>
+              <div className="mt-5 flex items-center gap-3 text-[12.5px]">
+                <a className="pretty" href={cur.url} target="_blank" rel="noreferrer">Docs <ArrowUpRight size={11} className="inline"/></a>
+                <span className="text-gray-subtle">·</span>
+                <span className="text-gray-muted">{SURFACES.indexOf(cur)+1} / {SURFACES.length}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   4. PLANS
+   ============================================================ */
+function PlansSection() {
+  return (
+    <section id="plans" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="04" eyebrow="Pricing in 2026" title="Seven plans. Token-billed since April 2."
+          sub="On April 2, 2026 OpenAI aligned Codex pricing to API token usage instead of per-message. Your ChatGPT plan grants a monthly Codex budget; API keys let you pay-as-you-go above it." />
+
+        <div className="callout callout-note mt-4 max-w-3xl">
+          <div className="flex items-start gap-2">
+            <Info size={14} className="text-sky-1 mt-0.5"/>
+            <div className="text-[13px] text-ink">
+              <b>How it works:</b> Plus/Pro/Business/Enterprise each grant a Codex budget in tokens. When you exceed it, Codex either degrades to a fast model or asks you to enable an API fallback (which bills at API rates).
+            </div>
+          </div>
+        </div>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+          {PLANS.map((p, i) => (
+            <div key={i} className={"card p-6 reveal relative " + (p.popular ? "border-ink shadow-paperlg" : "card-hover")}>
+              {p.popular && <div className="absolute -top-2.5 left-5 tag tag-teal"><Sparkles size={11}/> default</div>}
+              <div className="flex items-center justify-between mb-3">
+                <div className="display text-xl text-ink">{p.name}</div>
+                <Tag tone={p.tone}>{i===0?"free":i===6?"custom":"paid"}</Tag>
+              </div>
+              <div className="flex items-baseline gap-1 mb-1">
+                <div className="display text-[38px] text-ink grad-teal">{p.price}</div>
+                <div className="text-[11px] text-gray-muted">{p.unit}</div>
+              </div>
+              <div className="text-[12.5px] text-gray-muted mb-3 min-h-[38px]">{p.who}</div>
+              <ul className="space-y-1.5 mt-2 pt-2 border-t border-line">
+                {p.includes.map((h, j) => (
+                  <li key={j} className="flex items-start gap-2 text-[12.5px] text-ink">
+                    <Check size={12} className="text-teal-1 mt-1 shrink-0"/> {h}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-4 pt-3 border-t border-line text-[11.5px] text-gray-muted italic">{p.bestFor}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   5. MODELS
+   ============================================================ */
+function ModelsSection() {
+  const [house, setHouse] = useState("All");
+  const houses = ["All", "OpenAI", "Anthropic"];
+  const rows = house === "All" ? MODELS : MODELS.filter(m => m.house === house);
+  return (
+    <section id="models" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="05" eyebrow="Model zoo" title="Eight models, one switcher."
+          sub="GPT-5.5 is the 2026 default. GPT-5.4 gets you a 1M context. 5.3-Codex wins on diffs. Reasoning? o5-pro. You can BYOK Anthropic via the Agents SDK."
+          right={
+            <div className="flex items-center gap-2">
+              {houses.map(h => (<button key={h} onClick={()=>setHouse(h)} className={"tag "+(house===h?"tag-ink":"")}>{h}</button>))}
+            </div>
+          }
+        />
+        <div className="card mt-10 overflow-hidden">
+          <div className="grid grid-cols-12 px-5 py-3 bg-cream border-b border-line text-[11px] uppercase tracking-wider text-gray-muted font-semibold">
+            <div className="col-span-3">Model</div>
+            <div className="col-span-2">House</div>
+            <div className="col-span-2">Multiplier</div>
+            <div className="col-span-5">Best at · when to use</div>
+          </div>
+          {rows.map((m, i) => {
+            const HI = ICONS_BY_HOUSE[m.house];
+            return (
+              <div key={m.key} className={"grid grid-cols-12 px-5 py-3 items-center text-[13px] border-t border-line-soft " + (i%2===0?"bg-paper":"bg-paper-dim")}>
+                <div className="col-span-3 flex items-center gap-2"><CodexGlyph size={14}/><span className="font-semibold">{m.name}</span></div>
+                <div className="col-span-2 flex items-center gap-2 text-gray-fg"><HI/>{m.house}</div>
+                <div className="col-span-2"><Tag>{m.mult}</Tag></div>
+                <div className="col-span-5 text-gray-muted"><span className="text-ink">{m.body}</span> · {m.when}</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   6. AGENT LOOP
+   ============================================================ */
+function LoopSection() {
+  return (
+    <section id="loop" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="06" eyebrow="The loop" title="Read → plan → edit → run → observe → iterate."
+          sub="Every Codex run — local or cloud — runs this loop. Budgets (turns, tokens, time) bracket it. Approval + sandbox policies gate the risky steps." />
+        <div className="grid lg:grid-cols-12 gap-6 mt-10 items-center">
+          <div className="lg:col-span-6">
+            <svg viewBox="0 0 520 380" className="w-full">
+              <defs>
+                <linearGradient id="lg" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stopColor="#0D8E6E"/>
+                  <stop offset="1" stopColor="#19C37D"/>
+                </linearGradient>
+              </defs>
+              <circle cx="260" cy="190" r="150" fill="none" stroke="url(#lg)" strokeWidth="1.5" strokeDasharray="4 6" className="rotate-slow"/>
+              {LOOP_STEPS.map((s, i) => {
+                const angle = (i / LOOP_STEPS.length) * Math.PI * 2 - Math.PI / 2;
+                const cx = 260 + Math.cos(angle) * 150;
+                const cy = 190 + Math.sin(angle) * 150;
+                return (
+                  <g key={i}>
+                    <circle cx={cx} cy={cy} r="30" fill="#fff" stroke="#10A37F" strokeWidth="1.5"/>
+                    <text x={cx} y={cy+4} textAnchor="middle" fontSize="12" fontWeight="700" fill="#0E0E0B" fontFamily="Inter">{s.t}</text>
+                  </g>
+                );
+              })}
+              <g transform="translate(246 176)">
+                <rect width="28" height="28" rx="6" fill="url(#lg)"/>
+                <text x="14" y="20" textAnchor="middle" fontSize="13" fontWeight="700" fill="#fff" fontFamily="JetBrains Mono">{"{ }"}</text>
+              </g>
+            </svg>
+          </div>
+          <div className="lg:col-span-6 space-y-3">
+            {LOOP_STEPS.map((s, i) => (
+              <div key={i} className="flex items-start gap-3 card p-3.5">
+                <div className="w-7 h-7 rounded-md grad-teal-bg text-white text-[12px] font-bold flex items-center justify-center shrink-0">{i+1}</div>
+                <div>
+                  <div className="font-semibold text-[13.5px] text-ink">{s.t}</div>
+                  <div className="text-[12.5px] text-gray-fg leading-relaxed">{s.d}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   7. APPROVAL MODES
+   ============================================================ */
+function ApprovalSection() {
+  return (
+    <section id="approval" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="07" eyebrow="Approval modes" title="When Codex has to ask you."
+          sub="The approval policy governs when Codex stops to ask before a risky step — leaving the sandbox, reaching the network, running an unknown command. Four levels, from maximum caution to zero friction." />
+        <div className="grid md:grid-cols-2 gap-4 mt-10">
+          {APPROVAL_MODES.map((m, i) => (
+            <div key={i} className="card card-hover p-5 reveal">
+              <div className="flex items-center gap-2 mb-2">
+                <ShieldCheck size={14} className="text-teal-1"/>
+                <span className="mono text-[14px] font-semibold text-ink">--ask-for-approval {m.name}</span>
+                <Tag tone={m.color} className="ml-auto">risk {m.risk}</Tag>
+              </div>
+              <div className="text-[13px] text-gray-fg leading-relaxed mb-3">{m.body}</div>
+              <div className="mono text-[11.5px] bg-cream border border-line rounded px-2.5 py-1.5 text-gray-fg">{m.cmd}</div>
+            </div>
+          ))}
+        </div>
+        <div className="callout callout-tip mt-6">
+          <div className="flex items-start gap-2">
+            <Lightbulb size={14} className="text-teal-1 mt-0.5"/>
+            <div className="text-[12.5px] text-ink">
+              Tip: <span className="mono">--full-auto</span> is shorthand for <span className="mono">--ask-for-approval on-request --sandbox workspace-write</span>. It's the default for day-to-day agent runs.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   8. SANDBOXES
+   ============================================================ */
+function SandboxSection() {
+  return (
+    <section id="sandbox" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="08" eyebrow="Sandbox modes" title="What Codex can technically do."
+          sub="Where approval modes gate permission, sandboxes gate capability. Codex refuses to do things that aren't in its sandbox, even if you told it to." />
+        <div className="grid md:grid-cols-2 gap-4 mt-10">
+          {SANDBOX_MODES.map((m, i) => (
+            <div key={i} className="card card-hover p-5 reveal">
+              <div className="flex items-center gap-2 mb-2">
+                {m.risk < 4 ? <Lock size={14} className={m.risk<3?"text-teal-1":"text-amber-1"}/> : <LockOpen size={14} className="text-rose-1"/>}
+                <span className="mono text-[14px] font-semibold text-ink">--sandbox {m.name}</span>
+                <Tag tone={m.color} className="ml-auto">risk {m.risk}</Tag>
+              </div>
+              <div className="text-[13px] text-gray-fg leading-relaxed mb-3">{m.body}</div>
+              <div className="sandbar mb-3">
+                {[1,2,3,4].map(n => (
+                  <span key={n} className={(n<=m.risk ? (m.risk===4?"danger":m.risk===3?"risky":"on") : "")} />
+                ))}
+              </div>
+              <div className="mono text-[11.5px] bg-cream border border-line rounded px-2.5 py-1.5 text-gray-fg">{m.cmd}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="callout callout-danger mt-6">
+          <div className="flex items-start gap-2">
+            <AlertTriangle size={14} className="text-rose-1 mt-0.5"/>
+            <div className="text-[12.5px] text-ink">
+              <b>danger-full-access</b> disables all guardrails. Only use it in ephemeral VMs (cloud agent or a throwaway container). Never on your laptop.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   9. CLI
+   ============================================================ */
+function CliSection() {
+  return (
+    <section id="cli" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="09" eyebrow="The CLI" title="The canonical surface."
+          sub="Codex's home is the terminal. A REPL for interactive tasks, `codex exec` for scripts, `codex review` for PRs, `codex resume` to come back to a thread." />
+        <div className="grid lg:grid-cols-12 gap-6 mt-10">
+          <div className="lg:col-span-7">
+            <div className="term">
+              <div className="term-head">
+                <span className="flex gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full" style={{background:"#FF5F57"}}/>
+                  <span className="w-2.5 h-2.5 rounded-full" style={{background:"#FEBC2E"}}/>
+                  <span className="w-2.5 h-2.5 rounded-full" style={{background:"#29C840"}}/>
+                </span>
+                <span className="ml-2">~/engineering-core/api</span>
+              </div>
+              <div className="term-body text-[12.5px] leading-relaxed">
+                <div><span style={{color:"#10A37F"}}>$</span> codex exec --full-auto "refactor billing to repository pattern + tests"</div>
+                <div className="mt-2" style={{color:"#FBBF24"}}>▸ scope: api/src/billing/** · api/tests/billing/**</div>
+                <div style={{color:"#FBBF24"}}>▸ plan: 4 edits + 3 new files + 28 tests</div>
+                <div style={{color:"#C4C0B2"}}>  ✔ extract IBillingRepository</div>
+                <div style={{color:"#C4C0B2"}}>  ✔ implement PgBillingRepository</div>
+                <div style={{color:"#C4C0B2"}}>  ✔ inject in BillingService</div>
+                <div style={{color:"#C4C0B2"}}>  ✔ add 28 unit tests (vitest)</div>
+                <div className="mt-2" style={{color:"#10A37F"}}>▸ running: pnpm test billing</div>
+                <div style={{color:"#10A37F"}}>  28 passed · 0 failed · 2.4s</div>
+                <div className="mt-2">Done. Commit ready on branch <span style={{color:"#19C37D"}}>chore/billing-repo</span>.</div>
+                <div className="mt-1"><span className="caret"/></div>
+              </div>
+            </div>
+          </div>
+          <div className="lg:col-span-5">
+            <div className="card overflow-hidden">
+              <div className="px-4 py-3 bg-cream border-b border-line text-[11px] uppercase tracking-wider text-gray-muted font-semibold">commands you'll use</div>
+              <div className="divide-y divide-line-soft max-h-[500px] overflow-y-auto">
+                {CLI_CMDS.map((c, i) => (
+                  <div key={i} className="px-4 py-2.5 flex items-start gap-3 text-[12.5px]">
+                    <span className="mono text-teal-2 font-semibold min-w-[190px]">{c.cmd}</span>
+                    <span className="text-gray-fg flex-1">{c.what}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   10. SLASH COMMANDS
+   ============================================================ */
+function SlashSection() {
+  const [q, setQ] = useState("");
+  const rows = SLASH.filter(s => (s.cmd+" "+s.what).toLowerCase().includes(q.toLowerCase()));
+  return (
+    <section id="slash" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="10" eyebrow="Slash commands" title="Everything you can type after '/'."
+          sub="Slash commands are the only way to change model, approval, sandbox, or plan mode mid-conversation without restarting Codex."
+          right={
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-line bg-paper text-[12.5px] w-[220px]">
+              <Search size={13} className="text-gray-muted"/>
+              <input className="flex-1 bg-transparent outline-none text-ink" placeholder="Filter…" value={q} onChange={e=>setQ(e.target.value)}/>
+            </div>
+          }
+        />
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3 mt-10">
+          {rows.map((s, i) => (
+            <div key={i} className="card card-hover p-4 reveal">
+              <div className="mono text-[13px] font-bold text-teal-2 mb-1.5">{s.cmd}</div>
+              <div className="text-[12.5px] text-gray-fg leading-relaxed">{s.what}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   11. codex exec
+   ============================================================ */
+function ExecSection() {
+  return (
+    <section id="exec" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="11" eyebrow="Non-interactive" title="`codex exec` is the CI hook."
+          sub="Use it to wire Codex into scripts, pre-commit hooks, CI pipelines. It accepts the same flags as the REPL, prints the final answer to stdout, and exits with a proper code." />
+        <div className="grid lg:grid-cols-2 gap-6 mt-10">
+          <Panel title=".github/workflows/codex-review.yml" icon={<Workflow size={13}/>} chip={<Tag tone="tag-teal">CI</Tag>} lines={[
+            '<span class="tok-y">name:</span> <span class="tok-s">"Codex PR review"</span>',
+            '<span class="tok-y">on:</span> <span class="tok-y">pull_request:</span>',
+            '<span class="tok-y">jobs:</span>',
+            '  <span class="tok-y">review:</span>',
+            '    <span class="tok-y">runs-on:</span> <span class="tok-s">ubuntu-latest</span>',
+            '    <span class="tok-y">steps:</span>',
+            '      - <span class="tok-y">uses:</span> actions/checkout@v4',
+            '      - <span class="tok-y">run:</span> npm i -g @openai/codex',
+            '      - <span class="tok-y">run:</span> |',
+            '          codex exec \\',
+            '            --sandbox read-only \\',
+            '            --ask-for-approval never \\',
+            '            "review the diff in this PR and post a comment"',
+          ]}/>
+
+          <div className="space-y-3">
+            {[
+              { title:"One-shot tasks", body:"codex exec \"<prompt>\" — runs, prints, exits. Great for repetitive scripts." },
+              { title:"Non-zero exit codes", body:"If Codex hits an error or refuses, it exits non-zero so your CI fails visibly." },
+              { title:"JSON output", body:"Add --output json to get structured output — tool calls, file diffs, final answer." },
+              { title:"Stream mode", body:"Add --stream to print tokens as they come, useful for long runs where you want progress." },
+            ].map((x, i) => (
+              <div key={i} className="card p-4 reveal">
+                <div className="font-semibold text-[13.5px] text-ink mb-1">{x.title}</div>
+                <div className="text-[12.5px] text-gray-fg">{x.body}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   12. IDE EXTENSION
+   ============================================================ */
+function IdeSection() {
+  return (
+    <section id="ide" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="12" eyebrow="IDE extension" title="VS Code, Cursor, Windsurf — one extension."
+          sub="The Codex IDE extension adds a sidebar with three modes (Chat, Agent, Agent Full Access), inline Cmd+K edit, diff preview, and seamless handoff to cloud agents." />
+
+        <div className="grid lg:grid-cols-12 gap-6 mt-10">
+          <div className="lg:col-span-5 space-y-3">
+            {[
+              { title:"Chat mode", body:"Read-only conversation about your repo. No file edits; great for exploration." },
+              { title:"Agent mode", body:"Sandboxed editing. Codex edits, tests, and asks before leaving the sandbox." },
+              { title:"Agent Full Access", body:"Fewer questions, broader sandbox. Ideal when you're watching and trust the task." },
+              { title:"Cloud handoff", body:"Offload a long task to the cloud agent from the same panel; come back to review the diff." },
+              { title:"Diff preview", body:"See every edit as a reviewable diff before it commits to disk." },
+            ].map((x, i) => (
+              <div key={i} className="card p-4 reveal">
+                <div className="font-semibold text-[13.5px] text-ink mb-1">{x.title}</div>
+                <div className="text-[12.5px] text-gray-fg leading-relaxed">{x.body}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="lg:col-span-7">
+            <div className="card overflow-hidden">
+              <div className="px-4 py-2.5 bg-cream border-b border-line flex items-center gap-3">
+                <Code2 size={14} className="text-ink"/>
+                <span className="text-[12.5px] font-semibold text-ink">BillingService.ts — Codex chat</span>
+                <Tag tone="tag-teal" className="ml-auto"><Sparkles size={11}/> agent mode</Tag>
+              </div>
+              <div className="p-5 space-y-2.5">
+                <Chat q="extract IBillingRepository + tests" a={<><div>Plan: extract interface, move SQL into <span className="mono">PgBillingRepository</span>, inject via constructor. 4 files + 3 new. 28 tests. OK to apply?</div></>}/>
+                <div className="flex items-center gap-2 pt-2 border-t border-line">
+                  <button className="btn-teal btn text-[12px]"><Check size={12}/> Apply all (⌘↵)</button>
+                  <button className="btn text-[12px]"><Eye size={12}/> Preview diff</button>
+                  <button className="btn text-[12px]"><X size={12}/> Reject</button>
+                  <button className="btn text-[12px] ml-auto"><Cloud size={12}/> Run in cloud</button>
+                </div>
+              </div>
+            </div>
+            <div className="mt-3 text-[12px] text-gray-muted flex items-center gap-2">
+              <Info size={11}/> Shipped for VS Code, Cursor, Windsurf, and every VS Code fork. 4.9M installs as of early 2026.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   13. JETBRAINS
+   ============================================================ */
+function JetBrainsSection() {
+  return (
+    <section id="jetbrains" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="13" eyebrow="JetBrains" title="Native on IntelliJ, PyCharm, Rider, WebStorm."
+          sub="Shipped January 2026. Works on JetBrains IDEs 2025.3 and newer. Authenticate with ChatGPT, API key, or a JetBrains AI subscription." />
+        <div className="grid md:grid-cols-3 gap-4 mt-10">
+          {[
+            { title:"Full feature parity", body:"Chat, Agent, Agent Full Access — same as VS Code extension. Same AGENTS.md. Same MCP." },
+            { title:"Three auth paths",    body:"ChatGPT account, raw API key, or JetBrains AI subscription (bundled with all IDEs since 2025.3)." },
+            { title:"JVM-aware edits",     body:"Refactorings use IntelliJ's native PSI tree for safe renames + imports, instead of raw text edits." },
+            { title:"Database integration",body:"Runs Codex against the IDE's database tool — safer SQL generation, schema-aware." },
+            { title:"Run configurations",  body:"Ask Codex to produce a run/debug configuration with parameters inferred from your code." },
+            { title:"Unified sign-in",     body:"Works across IDEs — sign in once, use in every JetBrains tool." },
+          ].map((x, i) => (
+            <div key={i} className="card card-hover p-5 reveal">
+              <PanelsTopLeft size={16} className="text-teal-1 mb-3"/>
+              <div className="font-semibold text-[14px] text-ink mb-1.5">{x.title}</div>
+              <div className="text-[12.5px] text-gray-fg leading-relaxed">{x.body}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   14. CLOUD AGENT
+   ============================================================ */
+function CloudSection() {
+  return (
+    <section id="cloud" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="14" eyebrow="chatgpt.com/codex" title="The cloud agent: VM per task."
+          sub="Every task at chatgpt.com/codex runs in a fresh ephemeral VM preloaded with your repo. Codex reads, edits, tests, pushes a branch. You review the diff in the browser or the ChatGPT mobile app." />
+
+        <div className="card mt-10 overflow-hidden">
+          <div className="px-5 py-4 bg-cream border-b border-line">
+            <div className="flex items-center gap-3 flex-wrap">
+              <Tag tone="tag-teal"><CircleDot size={10}/> task running</Tag>
+              <Tag tone="tag-amber">VM-b821</Tag>
+              <Tag>us-east · 4 vCPU</Tag>
+              <span className="ml-auto text-[12.5px] text-gray-muted mono">codex-cloud · 00:13:42</span>
+            </div>
+            <div className="display text-[22px] mt-3">Migrate auth to OAuth 2.1 <span className="text-gray-muted font-normal">#471</span></div>
+          </div>
+          <div className="p-5 grid md:grid-cols-3 gap-4 text-[13px]">
+            <div>
+              <div className="text-[11px] uppercase tracking-wider text-gray-muted mb-2">progress</div>
+              <ol className="space-y-2">
+                <li className="flex items-center gap-2"><Check size={12} className="text-teal-1"/> clone + install</li>
+                <li className="flex items-center gap-2"><Check size={12} className="text-teal-1"/> read 23 files</li>
+                <li className="flex items-center gap-2"><Check size={12} className="text-teal-1"/> plan drafted</li>
+                <li className="flex items-center gap-2"><Check size={12} className="text-teal-1"/> apply 18 edits</li>
+                <li className="flex items-center gap-2 text-gray-fg"><Clock size={12} className="text-amber-1"/> run test suite <span className="dots"><span/><span/><span/></span></li>
+                <li className="flex items-center gap-2 text-gray-muted"><CircleDot size={12}/> push branch</li>
+                <li className="flex items-center gap-2 text-gray-muted"><CircleDot size={12}/> open PR</li>
+              </ol>
+            </div>
+            <div>
+              <div className="text-[11px] uppercase tracking-wider text-gray-muted mb-2">stats</div>
+              <ul className="space-y-2 text-gray-fg">
+                <li>18 files changed · +382 -127</li>
+                <li>6 new files · 0 deleted</li>
+                <li>32 tests modified / added</li>
+                <li>gpt-5.5 · 112K tokens so far</li>
+              </ul>
+            </div>
+            <div>
+              <div className="text-[11px] uppercase tracking-wider text-gray-muted mb-2">actions</div>
+              <div className="space-y-2">
+                <button className="btn text-[12px] w-full justify-start"><Eye size={12}/> View diff</button>
+                <button className="btn text-[12px] w-full justify-start"><MessageSquare size={12}/> Chat with agent</button>
+                <button className="btn text-[12px] w-full justify-start"><Monitor size={12}/> SSH into VM</button>
+                <button className="btn text-[12px] w-full justify-start"><X size={12}/> Stop task</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   15. DESKTOP APP
+   ============================================================ */
+function AppSection() {
+  return (
+    <section id="app" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="15" eyebrow="Codex app" title="The April 2026 desktop rebuild."
+          sub="macOS + Windows. A full dashboard for many agents at once — plus computer-use, an in-app browser, SSH devboxes, PR review, and 90+ plugins." />
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
+          {[
+            { title:"Multi-agent dashboard", body:"Run many concurrent tasks. Color-coded lanes per repo. Filter by state." },
+            { title:"Computer-use",          body:"Agents that can drive your desktop — click, scroll, screenshot. Gated behind opt-in." },
+            { title:"In-app browser",        body:"Render the front-end Codex is editing without Alt-Tab. Great for visual QA." },
+            { title:"SSH devboxes",          body:"Attach Codex to a remote dev box. Agent runs against remote filesystem." },
+            { title:"PR review viewer",      body:"Side-by-side diff + thread. Hand review comments to Codex for autofix." },
+            { title:"Plugin marketplace",    body:"90+ plugins: GitHub, Linear, Jira, Figma, Sentry, Datadog, Stripe, Notion…" },
+            { title:"Memory",                body:"Learns your preferences across sessions. Remembers your stack, your conventions." },
+            { title:"Image gen",             body:"Generate images right inside Codex — for docs, favicons, UI mocks." },
+          ].map((x, i) => (
+            <div key={i} className="card card-hover p-5 reveal">
+              <div className="font-semibold text-[14px] text-ink mb-1.5">{x.title}</div>
+              <div className="text-[12.5px] text-gray-fg leading-relaxed">{x.body}</div>
+            </div>
+          ))}
+        </div>
+        <div className="callout callout-note mt-6 max-w-3xl">
+          <div className="flex items-start gap-2">
+            <Info size={14} className="text-sky-1 mt-0.5"/>
+            <div className="text-[12.5px] text-ink">
+              In March 2026, OpenAI confirmed a unified desktop <b>superapp</b> that merges ChatGPT, Codex, and the Atlas browser into a single environment. The Codex desktop app is the dev-tools side of that roll-up.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   16. AGENTS.md
+   ============================================================ */
+function AgentsMdSection() {
+  return (
+    <section id="agentsmd" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="16" eyebrow="Custom instructions" title="AGENTS.md is the README for your agents."
+          sub="Codex reads AGENTS.md before doing any work. Put project facts, conventions, and don'ts here. Global rules live in ~/.codex/AGENTS.md. Directory-specific overrides go in AGENTS.override.md." />
+
+        <div className="grid lg:grid-cols-12 gap-6 mt-10">
+          <div className="lg:col-span-5">
+            <div className="tree card p-5">
+              <div className="flex items-center gap-2 mb-3 pb-3 border-b border-line">
+                <FolderGit2 size={14} className="text-teal-1"/>
+                <span className="mono font-semibold text-ink text-[12.5px]">discovery order</span>
+              </div>
+              <div className="space-y-2">
+                <div><span className="folder">~/.codex/</span></div>
+                <div className="pl-5">├─ <span className="md">AGENTS.override.md</span> <span className="text-gray-subtle">(global override)</span></div>
+                <div className="pl-5">└─ <span className="md">AGENTS.md</span> <span className="text-gray-subtle">(global)</span></div>
+                <div className="mt-2"><span className="folder">~/engineering-core/</span></div>
+                <div className="pl-5">├─ <span className="md">AGENTS.override.md</span> <span className="text-gray-subtle">(project override)</span></div>
+                <div className="pl-5">├─ <span className="md">AGENTS.md</span> <span className="text-gray-subtle">(project)</span></div>
+                <div className="pl-5">└─ <span className="folder">services/</span></div>
+                <div className="pl-10">└─ <span className="folder">payments/</span></div>
+                <div className="pl-16">└─ <span className="md">AGENTS.override.md</span> <span className="text-gray-subtle">(directory override)</span></div>
+              </div>
+            </div>
+            <div className="callout callout-tip mt-4">
+              <div className="flex items-start gap-2">
+                <Sparkles size={14} className="text-teal-1 mt-0.5"/>
+                <div className="text-[12.5px] text-ink">Codex walks from the git root looking for AGENTS.override.md, then AGENTS.md, then any fallback filenames in <span className="mono">project_doc_fallback_filenames</span> (e.g. CLAUDE.md).</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7">
+            <Panel title="AGENTS.md" icon={<FileCode2 size={13}/>} chip={<Tag tone="tag-teal">project</Tag>} lines={[
+              '<span class="tok-h"># Project agents charter</span>',
+              '',
+              '<span class="tok-h">## Stack</span>',
+              'Node 20 · Next 15 · Postgres 16 · Tailwind · shadcn/ui · Vitest',
+              '',
+              '<span class="tok-h">## Before finishing a task</span>',
+              '- Run <span class="tok-s">`pnpm lint`</span>',
+              '- Run <span class="tok-s">`pnpm test -- --changed`</span>',
+              '',
+              '<span class="tok-h">## Before adding a production dep</span>',
+              '- Ask for confirmation. Prefer native / existing deps.',
+              '',
+              '<span class="tok-h">## Style</span>',
+              '- Named exports. Arrow functions.',
+              '- No default exports except Next pages.',
+              '- No `any`. Ever.',
+              '',
+              '<span class="tok-h">## Do not</span>',
+              '- Touch .env.* files.',
+              '- Commit <span class="tok-s">`console.log`</span> statements.',
+              '- Introduce a new dep manager.',
+            ]}/>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   17. SUBAGENTS
+   ============================================================ */
+function SubagentsSection() {
+  return (
+    <section id="subagents" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="17" eyebrow="Subagents" title="Delegate noisy work to isolated agents."
+          sub="A subagent is a Codex run with its own model, sandbox, approval policy, and tool set. You define them in config.toml; the main agent spawns them on demand. Each gets its own clean context." />
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-10">
+          {SUBAGENTS.map((s, i) => (
+            <div key={i} className="card card-hover p-5 reveal">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-9 h-9 rounded-md bg-cream border border-line flex items-center justify-center">
+                  <UserRound size={15} className="text-teal-1"/>
+                </div>
+                <span className="mono text-[13px] font-semibold text-ink">{s.name}</span>
+              </div>
+              <div className="text-[12.5px] text-gray-fg leading-relaxed mb-3 min-h-[54px]">{s.role}</div>
+              <div className="mono text-[11px] bg-cream border border-line rounded px-2.5 py-2 text-gray-fg whitespace-pre">{s.snippet}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="callout callout-warn mt-6 max-w-3xl">
+          <div className="flex items-start gap-2">
+            <AlertTriangle size={14} className="text-amber-1 mt-0.5"/>
+            <div className="text-[12.5px] text-ink">
+              Subagents consume more tokens than monolithic runs — each one pays for its own context. Use them when isolation or a different sandbox is worth the cost.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   18. CUSTOM PROMPTS
+   ============================================================ */
+function PromptsSection() {
+  return (
+    <section id="prompts" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="18" eyebrow="Custom prompts" title="Your team's Codex macros."
+          sub="A custom prompt is a reusable recipe under ~/.codex/prompts/ or .codex/prompts/ in the repo. You trigger it with its slug; Codex expands the template with your arguments." />
+        <div className="grid lg:grid-cols-2 gap-6 mt-10">
+          <Panel title=".codex/prompts/new-endpoint.md" icon={<Command size={13}/>} chip={<Tag tone="tag-teal">prompt</Tag>} lines={[
+            '<span class="tok-y">---</span>',
+            '<span class="tok-y">slug:</span> new-endpoint',
+            '<span class="tok-y">description:</span> <span class="tok-s">"Add a new REST endpoint + tests"</span>',
+            '<span class="tok-y">args:</span>',
+            '  - <span class="tok-y">method:</span> (GET | POST | PUT | DELETE)',
+            '  - <span class="tok-y">path:</span> string',
+            '<span class="tok-y">---</span>',
+            '',
+            'Implement a {{method}} endpoint at <span class="tok-s">`{{path}}`</span>',
+            'following Clean Architecture. Add:',
+            '- Controller + handler + command DTO',
+            '- FluentValidation validator',
+            '- Integration test (TestContainers)',
+            '- OpenAPI + README update',
+          ]}/>
+
+          <div className="space-y-3">
+            <Chat q="/new-endpoint POST /invoices" a={<div className="space-y-2">
+              <div className="text-[13px]">Scaffolding:</div>
+              <div className="mono text-[12px] text-gray-fg">
+                + Api/Controllers/InvoicesController.cs<br/>
+                + Application/Invoices/CreateInvoiceHandler.cs<br/>
+                + Application/Invoices/CreateInvoiceCommand.cs<br/>
+                + Application/Invoices/CreateInvoiceValidator.cs<br/>
+                + Tests/InvoicesControllerTests.cs<br/>
+                ~ docs/openapi.yaml
+              </div>
+            </div>}/>
+            <div className="callout callout-tip">
+              <div className="flex items-start gap-2">
+                <Sparkles size={14} className="text-teal-1 mt-0.5"/>
+                <div className="text-[12.5px] text-ink">Custom prompts eliminate the "explain the pattern" onboarding. Every engineer hits the same recipe.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   19. MCP
+   ============================================================ */
+function MCPSection() {
+  return (
+    <section id="mcp" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="19" eyebrow="Model Context Protocol" title="Codex's plug-in protocol for external tools."
+          sub="MCP lets any service expose tools Codex can call. Configure in ~/.codex/config.toml (global) or .codex/config.toml (project). Works identically in CLI, IDE, and cloud." />
+        <div className="grid lg:grid-cols-12 gap-6 mt-10">
+          <div className="lg:col-span-6">
+            <Panel title=".codex/config.toml" icon={<Plug size={13}/>} chip={<Tag tone="tag-teal">project</Tag>} lines={[
+              '<span class="tok-k">[mcp_servers.github]</span>',
+              '<span class="tok-y">type</span> = <span class="tok-s">"http"</span>',
+              '<span class="tok-y">url</span>  = <span class="tok-s">"https://api.githubcopilot.com/mcp/"</span>',
+              '',
+              '<span class="tok-k">[mcp_servers.postgres]</span>',
+              '<span class="tok-y">command</span> = <span class="tok-s">"uvx"</span>',
+              '<span class="tok-y">args</span>    = [<span class="tok-s">"mcp-server-postgres"</span>, <span class="tok-s">"postgres://…"</span>]',
+              '',
+              '<span class="tok-k">[mcp_servers.playwright]</span>',
+              '<span class="tok-y">command</span> = <span class="tok-s">"npx"</span>',
+              '<span class="tok-y">args</span>    = [<span class="tok-s">"-y"</span>, <span class="tok-s">"@playwright/mcp"</span>]',
+              '',
+              '<span class="tok-k">[mcp_servers.sentry]</span>',
+              '<span class="tok-y">type</span> = <span class="tok-s">"sse"</span>',
+              '<span class="tok-y">url</span>  = <span class="tok-s">"https://mcp.sentry.dev/mcp"</span>',
+              '<span class="tok-y">env</span>  = { <span class="tok-n">SENTRY_AUTH_TOKEN</span> = <span class="tok-s">"${env:SENTRY}"</span> }',
+            ]}/>
+          </div>
+          <div className="lg:col-span-6 grid sm:grid-cols-2 gap-3">
+            {MCP_EXAMPLES.map((m, i) => (
+              <a key={i} href={m.url} target="_blank" rel="noreferrer" className="card card-hover p-4 block reveal">
+                <div className="flex items-center gap-2 mb-1.5">
+                  <Plug size={12} className="text-teal-1"/>
+                  <span className="mono text-[13px] font-semibold text-ink">{m.name}</span>
+                  <ArrowUpRight size={11} className="ml-auto text-gray-subtle"/>
+                </div>
+                <div className="text-[12px] text-ink mb-1">{m.does}</div>
+                <div className="text-[11px] text-gray-muted">{m.who}</div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   20. SKILLS
+   ============================================================ */
+function SkillsSection() {
+  const skills = [
+    { name:"release-notes", d:"Generate a CHANGELOG section from a tag range in the repo's format." },
+    { name:"a11y-audit",    d:"Run axe-core over a page and fix flagged violations." },
+    { name:"perf-profile",  d:"Run lighthouse + clinic.js; propose the top 3 wins." },
+    { name:"migrations",    d:"Scaffold forward + down migrations with safety checks." },
+    { name:"docs-refresh",  d:"Rewrite README for changed public API surface." },
+    { name:"dep-audit",     d:"Read package.json, list outdated / vulnerable deps, propose upgrades." },
+  ];
+  return (
+    <section id="skills" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="20" eyebrow="Agent Skills" title="Multi-file skills, standardized."
+          sub="Skills are folders with SKILL.md plus templates and scripts. Codex loads them when relevant. Same format as Claude Code skills — portable across agents." />
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-10">
+          {skills.map((s, i) => (
+            <div key={i} className="card card-hover p-5 reveal">
+              <Hammer size={15} className="text-teal-1 mb-3"/>
+              <div className="mono text-[13.5px] font-semibold text-ink mb-1.5">{s.name}</div>
+              <div className="text-[12.5px] text-gray-fg leading-relaxed">{s.d}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   21. AGENTS SDK
+   ============================================================ */
+function SdkSection() {
+  return (
+    <section id="sdk" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="21" eyebrow="OpenAI Agents SDK" title="Codex as a programmable model."
+          sub="The Agents SDK (Python + JS) lets you wrap Codex in your own agent code. Define tools, handoffs, guardrails. Use Codex as the model to get its coding prowess inside custom workflows." />
+        <div className="grid lg:grid-cols-2 gap-6 mt-10">
+          <Panel title="agent.py" icon={<FileCode2 size={13}/>} chip={<Tag tone="tag-teal">python</Tag>} lines={[
+            '<span class="tok-k">from</span> openai_agents <span class="tok-k">import</span> Agent, Runner, tool',
+            '<span class="tok-k">from</span> openai_agents.models <span class="tok-k">import</span> codex',
+            '',
+            '<span class="tok-y">@tool</span>',
+            '<span class="tok-k">def</span> <span class="tok-n">run_tests</span>() <span class="tok-k">-&gt;</span> <span class="tok-n">str</span>:',
+            '    <span class="tok-k">return</span> subprocess.check_output([<span class="tok-s">"pnpm"</span>, <span class="tok-s">"test"</span>]).decode()',
+            '',
+            'reviewer = Agent(',
+            '    model=codex(<span class="tok-s">"gpt-5.5"</span>),',
+            '    tools=[run_tests],',
+            '    instructions=<span class="tok-s">"review the diff for bugs + style"</span>,',
+            ')',
+            '',
+            '<span class="tok-n">result</span> = Runner.run_sync(reviewer, input=diff_text)',
+            '<span class="tok-n">print</span>(result.final_output)',
+          ]}/>
+
+          <div className="space-y-3">
+            {[
+              { t:"Custom tools", d:"Any Python/JS function. The agent sees signatures + docstrings as the tool catalog." },
+              { t:"Handoffs", d:"One agent passes control to another. Build researcher → implementer → reviewer chains." },
+              { t:"Guardrails", d:"Pre/post hooks that block unwanted outputs — profanity, PII, schema violations." },
+              { t:"Tracing", d:"Every run produces a trace you can inspect in the OpenAI dashboard." },
+            ].map((x, i) => (
+              <div key={i} className="card p-4 reveal">
+                <div className="font-semibold text-[13.5px] text-ink mb-1">{x.t}</div>
+                <div className="text-[12.5px] text-gray-fg leading-relaxed">{x.d}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   22. PLUGINS
+   ============================================================ */
+function PluginsSection() {
+  const cats = ["All", ...Array.from(new Set(PLUGINS.map(p => p.cat)))];
+  const [c, setC] = useState("All");
+  const rows = c === "All" ? PLUGINS : PLUGINS.filter(p => p.cat === c);
+  return (
+    <section id="plugins" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="22" eyebrow="Plugin marketplace" title="90+ plugins in the desktop app."
+          sub="Plugins bundle MCPs, skills, and subagents into one-click installs. Install from the desktop app marketplace, or via `codex plugin install <name>` in the CLI."
+          right={<div className="flex items-center gap-1.5 flex-wrap">{cats.map(x => <button key={x} onClick={()=>setC(x)} className={"tag "+(c===x?"tag-ink":"")}>{x}</button>)}</div>}
+        />
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3 mt-10">
+          {rows.map((p, i) => (
+            <div key={i} className="card card-hover p-4 reveal">
+              <div className="flex items-center gap-2 mb-2">
+                <Puzzle size={13} className="text-teal-1"/>
+                <span className="mono text-[13px] font-semibold text-ink">{p.name.toLowerCase().replace(/\s/g,"")}</span>
+                <Tag className="ml-auto">{p.cat}</Tag>
+              </div>
+              <div className="text-[12.5px] text-gray-fg">{p.body}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   23. GITHUB INTEGRATION
+   ============================================================ */
+function GithubSection() {
+  return (
+    <section id="github" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="23" eyebrow="GitHub integration" title="Tag @openai-codex. Get a PR."
+          sub="Install the Codex GitHub App. Mention `@openai-codex` on an issue or PR comment; the cloud agent opens (or updates) a draft PR that links back to its chatgpt.com/codex session." />
+        <div className="card mt-10 overflow-hidden">
+          <div className="px-5 py-4 border-b border-line bg-cream">
+            <div className="flex items-center gap-2 mb-2 flex-wrap">
+              <Tag tone="tag-teal"><CircleDot size={10}/> Open</Tag>
+              <Tag tone="tag-ink">codex-authored</Tag>
+              <Tag>+218 -37</Tag>
+              <span className="ml-auto text-[12px] text-gray-muted mono">3 commits · all green</span>
+            </div>
+            <div className="display text-[22px]">Add CSV export to invoices <span className="text-gray-muted font-normal">#482</span></div>
+            <div className="flex items-center gap-2 mt-2 text-[12.5px] text-gray-muted">
+              <div className="avatar-ai" style={{width:22, height:22}}><CodexGlyph size={13}/></div>
+              <span><b className="text-ink">@openai-codex</b> wants to merge into <span className="mono">main</span> from <span className="mono">codex/issue-471</span></span>
+            </div>
+          </div>
+          <div className="p-5 space-y-3">
+            {[
+              { who:"ai", t:"09:42", text:"Reading InvoicesController, AuthorizedDownload. PDF uses InvoiceExportFormatter. Adding CSV as a second formatter + a streamed controller action. Plan ok?" },
+              { who:"me", t:"10:05", text:"also rate-limit and include the date in the filename" },
+              { who:"ai", t:"10:09", text:"Addressed. Added RateLimitFilter (10/min per user). Filename: invoices-YYYY-MM-DD.csv. Tests green. Re-requesting review." },
+            ].map((t, i) => (
+              <div key={i} className="flex items-start gap-3">
+                {t.who==="me" ? <div className="avatar shrink-0">EC</div> : <div className="avatar-ai shrink-0"><CodexGlyph size={14}/></div>}
+                <div className={"flex-1 " + (t.who==="me" ? "bubble-me" : "bubble-ai")}>
+                  <div className="text-[11.5px] text-gray-muted mb-1"><b>{t.who==="me"?"engineering_core":"openai-codex"}</b> · {t.t}</div>
+                  <div className="text-[13px] text-ink">{t.text}</div>
+                </div>
+              </div>
+            ))}
+            <div className="pt-3 border-t border-line flex items-center gap-2">
+              <button className="btn-teal btn"><GitMerge size={13}/> Merge pull request</button>
+              <button className="btn"><ChevronDown size={13}/></button>
+              <div className="ml-auto text-[12px] text-gray-muted">Mention <span className="mono">@openai-codex</span> on any review comment to delegate the fix.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   24. WHAT'S NEW
+   ============================================================ */
+function WhatsNewSection() {
+  const tags = ["All", ...Array.from(new Set(WHATSNEW.map(w => w.tag)))];
+  const [t, setT] = useState("All");
+  const rows = t === "All" ? WHATSNEW : WHATSNEW.filter(w => w.tag === t);
+  return (
+    <section id="whatsnew" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="24" eyebrow="The last six months" title="What shipped since November."
+          sub="Codex ships monthly. A short timeline of the biggest shifts — pricing, models, surfaces, and the desktop app rebuild."
+          right={<div className="flex items-center gap-1.5 flex-wrap">{tags.map(x => <button key={x} onClick={()=>setT(x)} className={"tag "+(t===x?"tag-ink":"")}>{x}</button>)}</div>}
+        />
+        <div className="mt-10 relative">
+          <div className="absolute left-3 md:left-[88px] top-0 bottom-0 w-px bg-line"/>
+          <div className="space-y-4">
+            {rows.map((w, i) => (
+              <div key={i} className="flex items-start gap-4 reveal">
+                <div className="hidden md:block w-[82px] text-right mt-1 mono text-[11px] text-gray-muted uppercase tracking-wider">{w.date}</div>
+                <div className="relative w-6 shrink-0 flex justify-center">
+                  <div className="w-3 h-3 rounded-full grad-teal-bg mt-1.5 ring-4 ring-cream"/>
+                </div>
+                <div className="flex-1 card p-4">
+                  <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                    <Tag tone="tag-teal">{w.tag}</Tag>
+                    <span className="md:hidden tag">{w.date}</span>
+                    <span className="font-semibold text-[13.5px] text-ink">{w.title}</span>
+                  </div>
+                  <div className="text-[13px] text-gray-fg leading-relaxed">{w.body}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   25. ROLES
+   ============================================================ */
+function RolesSection() {
+  return (
+    <section id="roles" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="25" eyebrow="By role" title="Codex for your day-to-day."
+          sub="The surface you lean on changes by role. Here's an average day for eight common ones." />
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
+          {ROLES.map((r, i) => (
+            <div key={i} className="card p-5 card-hover reveal">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-10 h-10 rounded-md bg-cream border border-line flex items-center justify-center">
+                  <r.Icon size={16} className="text-teal-1"/>
+                </div>
+                <div className="display text-[15px] leading-tight text-ink">{r.name}</div>
+              </div>
+              <ul className="space-y-1.5 mb-3">
+                {r.daily.map((d, j) => (
+                  <li key={j} className="flex items-start gap-2 text-[12px] text-ink">
+                    <CornerDownRight size={10} className="text-gray-muted mt-1 shrink-0"/> {d}
+                  </li>
+                ))}
+              </ul>
+              <div className="pt-3 border-t border-line text-[11.5px] text-teal-2 italic"><Sparkles size={11} className="inline mr-1"/> {r.power}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   26. CASE STUDY
+   ============================================================ */
+function CaseStudySection() {
+  const turns = [
+    { who:"me", t:"09:30", text:"$ codex" },
+    { who:"ai", t:"09:30", text:"codex 0.63.1 · sandbox=workspace-write · approval=on-request" },
+    { who:"me", t:"09:31", text:"add a CSV export to the invoices page, gate it like the PDF one" },
+    { who:"ai", t:"09:32", text:"Plan: extract `InvoiceExportFormatter`, add `CsvFormatter`, wire `ExportCsv` action. Reusing `AuthorizedDownload`. 4 files + 3 new. OK to apply?" },
+    { who:"me", t:"09:32", text:"yes" },
+    { who:"ai", t:"09:34", text:"Applied. Ran `dotnet test`: 52/52 pass. Ran `pnpm test`: 118/118 pass. Open the PR via the GitHub plugin?" },
+    { who:"me", t:"09:35", text:"yes" },
+    { who:"ai", t:"09:36", text:"PR #482 opened. Review posted in the thread. Waiting." },
+    { who:"me", t:"10:10", text:"review said: rate-limit + date in filename" },
+    { who:"ai", t:"10:12", text:"Addressed both in 1 commit. Tests still green. Thread resolved, ready to merge." },
+    { who:"me", t:"10:14", text:"merged" },
+  ];
+  return (
+    <section id="case" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="26" eyebrow="Case study" title="Issue → merged PR in 44 minutes."
+          sub="A real CLI transcript — one engineer, one issue, one thread, one PR." />
+        <div className="card mt-10 overflow-hidden">
+          <div className="px-5 py-3 bg-cream border-b border-line flex items-center gap-3">
+            <PlayCircle size={14} className="text-teal-1"/>
+            <span className="mono text-[13px] font-semibold text-ink">#471 · CSV export for invoices</span>
+            <Tag tone="tag-teal" className="ml-auto"><Check size={10}/> merged</Tag>
+          </div>
+          <div className="divide-y divide-line-soft">
+            {turns.map((t, i) => (
+              <div key={i} className={"flex items-start gap-3 px-5 py-3 " + (t.who==="ai" ? "bg-paper-dim" : "")}>
+                {t.who==="me" ? <div className="avatar shrink-0">EC</div> : <div className="avatar-ai shrink-0"><CodexGlyph size={14}/></div>}
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-0.5">
+                    <span className="text-[12px] font-semibold text-ink">{t.who==="me"?"engineering_core":"codex"}</span>
+                    <span className="text-[11px] text-gray-muted">{t.t}</span>
+                  </div>
+                  <div className="text-[13px] text-ink leading-relaxed mono">{t.text}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="px-5 py-3 bg-cream border-t border-line text-[12.5px] flex items-center gap-3 flex-wrap">
+            <GitMerge size={13} className="text-teal-1"/> <b className="text-ink">Merged</b> by engineering_core · 44m · 6 files · +218 / −37
+            <span className="ml-auto text-gray-muted">Cost: ~$0.21 in Plus-tier tokens</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   TODAY · FRESH DROPS (updated 2026-04-24)
+   ============================================================ */
+const CODEX_DROPS = [
+  { date: "Apr 23", tag: "MODEL", title: "GPT-5.5 is live in Codex",
+    body: "OpenAI's newest frontier. 400K context in Codex — Plus, Pro, Business, Enterprise, Edu, Go all get it. Understands multi-step tasks faster; carries more of the work itself before coming back for confirmation.",
+    url: "https://9to5mac.com/2026/04/23/openai-upgrades-chatgpt-and-codex-with-gpt-5-5-a-new-class-of-intelligence-for-real-work/" },
+  { date: "Apr 23", tag: "MODEL", title: "GPT-5.2-Codex · SOTA agentic coding",
+    body: "A dedicated coding model — the most advanced agentic coder OpenAI has shipped. State-of-the-art on SWE-Bench Pro and Terminal-Bench 2.0. For big, real-world refactors.",
+    url: "https://openai.com/index/introducing-gpt-5-2-codex/" },
+  { date: "Apr 23", tag: "IMAGE", title: "ChatGPT Images 2",
+    body: "Higher-quality image generation available in Codex for UI mockups, diagrams, favicons. Works alongside text edits — sketch a layout, Codex implements it.",
+    url: "https://developers.openai.com/codex/changelog" },
+];
+
+function TodaySection() {
+  return (
+    <section id="today" className="relative py-16 border-y border-line overflow-hidden">
+      <div className="absolute inset-0 pointer-events-none">
+        <motion.div
+          className="absolute top-0 left-0 h-[2px]"
+          style={{ background: "linear-gradient(90deg, #0D8E6E, #10A37F, #19C37D)" }}
+          initial={{ width: "0%" }}
+          whileInView={{ width: "100%" }}
+          viewport={{ once: true }}
+          transition={{ duration: 1.2, ease: "easeOut" }}
+        />
+        <div className="absolute -top-20 right-0 w-[360px] h-[360px] rounded-full opacity-15 blur-3xl" style={{background:"#10A37F"}} />
+      </div>
+      <div className="relative max-w-[1240px] mx-auto px-5">
+        <div className="flex items-end gap-5 flex-wrap mb-6">
+          <div className="flex items-center gap-2">
+            <span className="relative inline-flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full rounded-full bg-teal-1 opacity-60 animate-ping" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-teal-1" />
+            </span>
+            <span className="mono text-[11px] uppercase tracking-[0.24em] text-teal-2 font-semibold">Breaking · yesterday</span>
+          </div>
+          <div className="text-gray-subtle mono text-[11.5px]">APR 24, 2026 · edition 01</div>
+          <div className="ml-auto flex items-center gap-2 text-[12.5px] text-gray-muted">
+            <Clock size={12} /> refreshed per session
+          </div>
+        </div>
+        <h2 className="display text-[42px] leading-[1.05] tracking-tight text-ink max-w-3xl">
+          What Codex shipped <span className="grad-teal">yesterday</span>.
+        </h2>
+        <p className="mt-3 text-[15px] text-gray-fg max-w-2xl serif">
+          Three drops in one day — a new frontier, a dedicated coding model, and a better image generator. This is OpenAI's coordinated superapp pacing in practice.
+        </p>
+
+        <div className="grid md:grid-cols-3 gap-4 mt-10">
+          {CODEX_DROPS.map((d, i) => (
+            <motion.a key={i}
+              href={d.url} target="_blank" rel="noreferrer"
+              initial={{ opacity: 0, y: 26 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ delay: i * 0.09, duration: 0.45 }}
+              className="group card card-hover p-6 relative overflow-hidden">
+              <div className="absolute inset-y-0 left-0 w-[3px]" style={{background:"linear-gradient(180deg, #0D8E6E, #19C37D)"}} />
+              <div className="flex items-center gap-2 mb-3">
+                <Tag tone="tag-teal">{d.date}</Tag>
+                <Tag>{d.tag}</Tag>
+                <ArrowUpRight size={12} className="ml-auto text-gray-subtle group-hover:text-teal-2 transition" />
+              </div>
+              <div className="display text-[19px] text-ink leading-tight mb-2">{d.title}</div>
+              <div className="text-[13px] text-gray-fg leading-relaxed">{d.body}</div>
+            </motion.a>
+          ))}
+        </div>
+
+        <div className="mt-10 flex items-center gap-3 flex-wrap text-[12.5px] text-gray-muted">
+          <Sparkles size={12} className="text-teal-1" />
+          <span>Every generation of this guide gets a <b className="text-ink">Today</b> block — captured same-day.</span>
+          <a className="pretty ml-auto" href="#whatsnew">full changelog <ArrowRight size={10} className="inline"/></a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   DEEP · DATA PAYLOADS
+   ============================================================ */
+
+const CODEX_USAGE = [
+  { plan: "Free",          short3h: "limited",    long5h: "limited",  tokens:"~50k / month",  note:"Included trial. Small Codex tasks only." },
+  { plan: "Go ($5)",       short3h: "base",       long5h: "base",     tokens:"~300k / month", note:"Students / hobby." },
+  { plan: "Plus ($20)",    short3h: "1×",         long5h: "1×",       tokens:"~2M / month",   note:"Default. Most individuals." },
+  { plan: "Pro $100",      short3h: "5×",         long5h: "10× (promo)", tokens:"~10M",       note:"New April 2026 tier. Promo till May 31." },
+  { plan: "Pro $200",      short3h: "20×",        long5h: "25× (promo)", tokens:"~40M",       note:"Legacy Pro. Loyalty rate." },
+  { plan: "Business ($25/user)", short3h: "org-admin",long5h: "org-admin", tokens:"policy-based", note:"SSO, audit, policies." },
+  { plan: "Enterprise",    short3h: "custom",     long5h: "custom",   tokens:"custom",        note:"Dedicated. Private endpoints." },
+];
+
+const CODEX_TOOLS = [
+  { name:"apply_patch",     purpose:"Apply a unified-diff patch to the working tree.",         example:`{"patch":"@@ -1,3 +1,5 @@\\n-Date.now()\\n+clock.now()\\n"}` },
+  { name:"shell",           purpose:"Run a bash command inside the sandbox.",                  example:`{"cmd":"pnpm test -- billing"}` },
+  { name:"read_file",       purpose:"Read a file with optional offset + limit.",               example:`{"path":"src/auth.ts","offset":0,"limit":500}` },
+  { name:"write_file",      purpose:"Overwrite / create a file atomically.",                   example:`{"path":"src/lib/clock.ts","content":"export …"}` },
+  { name:"list_directory",  purpose:"List entries under a directory.",                          example:`{"path":"src/billing"}` },
+  { name:"search_files",    purpose:"ripgrep over the repo.",                                    example:`{"query":"validateSignature","glob":"**/*.ts"}` },
+  { name:"fetch_url",       purpose:"Download a URL, render to markdown.",                      example:`{"url":"https://…/spec.pdf"}` },
+  { name:"web_search",      purpose:"Built-in web search (on-by-default for local).",            example:`{"query":"openai agents sdk v0.3"}` },
+  { name:"mcp_call",        purpose:"Invoke a configured MCP tool.",                             example:`{"server":"sentry","tool":"list_issues"}` },
+  { name:"subagent",        purpose:"Spawn a subagent with its own sandbox + model.",            example:`{"agent":"researcher","task":"compare bundlers"}` },
+];
+
+const CODEX_TACTICS = [
+  { Icon: ShieldCheck, t:"Start in workspace-write",
+    body:"On-request approval + workspace-write sandbox is the sweet spot. Codex writes within the repo and asks before reaching network.",
+    pro:"Add risky paths to .codex/protected.txt and Codex will ask even within workspace-write." },
+  { Icon: BrainCircuit, t:"Use reasoning effort gradient",
+    body:"model_reasoning_effort=low is default. Bump to medium for refactors, high only for architecture work.",
+    pro:"High tokens-per-turn but drastically fewer turns — the math usually wins." },
+  { Icon: ListChecks, t:"Use /plan before big changes",
+    body:"Forces Codex to draft a plan and wait for sign-off. Stops scope creep before it spends tokens.",
+    pro:"Add 'plan only, do not edit' if you want a review before any writes happen." },
+  { Icon: Package, t:"Checkpoint with codex resume",
+    body:"Every run is auto-saved. `codex resume` brings back the last session or a named one.",
+    pro:"Name important sessions with `/save <name>` so you can come back weeks later." },
+  { Icon: Cloud, t:"Push long work to cloud",
+    body:"If a task is parallelizable, send it to chatgpt.com/codex. Your local terminal stays fast.",
+    pro:"Cloud tasks share your AGENTS.md — no additional setup." },
+  { Icon: Cpu, t:"Use subagents for noise",
+    body:"Security audits, competitive scans, dependency audits — delegate to a subagent so they don't poison the main context.",
+    pro:"Each subagent has its own sandbox + model. Read-only subagents are cheap." },
+];
+
+const CODEX_PROMPTS = [
+  { slug:"/new-endpoint",  file:"new-endpoint.md",  body:"Scaffold a clean-architecture REST endpoint with tests, DTOs, and OpenAPI update." },
+  { slug:"/port-tests",    file:"port-tests.md",    body:"Port a jest test file to vitest; preserve behavior; flag anything that can't map." },
+  { slug:"/security-scan", file:"security-scan.md", body:"Read the diff, flag OWASP ASVS issues, propose minimal fixes." },
+  { slug:"/retro",         file:"retro.md",         body:"Pull the last 5 closed incidents from Linear MCP and draft a retrospective." },
+  { slug:"/release-notes", file:"release-notes.md", body:"Given a tag range, write a CHANGELOG entry in our template." },
+  { slug:"/explain-flake", file:"explain-flake.md", body:"Given a failing CI job URL, identify the flake and propose a deterministic fix." },
+];
+
+const CODEX_CASE = [
+  { who:"me", t:"10:02", text:"/plan add a pagination cursor to /invoices, backwards compatible", tool:null },
+  { who:"ai", t:"10:02", text:"Looking up the existing pagination shape.", tool:{ name:"search_files", in:`{"query":"paginate|cursor|next_page","glob":"src/api/**"}`, out:"→ 3 hits · handlers/invoices.ts · lib/paginate.ts" } },
+  { who:"ai", t:"10:03", text:"Reading the handler.", tool:{ name:"read_file", in:`{"path":"src/api/handlers/invoices.ts","offset":0,"limit":300}`, out:"→ 220 lines · offset/limit pagination" } },
+  { who:"ai", t:"10:03", text:"Plan: add opaque `cursor` param (Base64 of `(id, created_at)`). Offset stays valid for 1 release. Update OpenAPI. 3 files + 1 new. Approve?", tool:null },
+  { who:"me", t:"10:04", text:"yes", tool:null },
+  { who:"ai", t:"10:05", text:"Applying patch.", tool:{ name:"apply_patch", in:`{"patch":"@@ handlers/invoices.ts …\\n+ const cursor = req.query.cursor as string"}`, out:"→ 3 files patched · 68 lines changed" } },
+  { who:"ai", t:"10:06", text:"Running tests in sandbox.", tool:{ name:"shell", in:`{"cmd":"pnpm test -- invoices"}`, out:"→ 41 passed · 0 failed · 4.1s" } },
+  { who:"ai", t:"10:07", text:"Running contract tests.", tool:{ name:"shell", in:`{"cmd":"pnpm run contract:check"}`, out:"→ backwards-compat ✓" } },
+  { who:"ai", t:"10:08", text:"Done. Commit: feat(invoices): add opaque pagination cursor", tool:null },
+  { who:"me", t:"10:10", text:"open a PR", tool:null },
+  { who:"ai", t:"10:11", text:"Opened.", tool:{ name:"mcp_call", in:`{"server":"github","tool":"create_pr","args":{"title":"feat(invoices): opaque cursor","draft":false}}`, out:"→ PR #814 opened" } },
+];
+
+const CODEX_SUBAGENTS_DEEP = [
+  { name:"researcher",   role:"read-only · web-enabled · summarizes", example:`[agents.researcher]
+model = "gpt-5.4"
+sandbox = "read-only"
+approval = "never"
+mcp_servers = ["web"]
+task_template = """
+Research \${query}. Cite 3 sources. Return a short note under docs/research.
+"""` },
+  { name:"security",     role:"read-only · OWASP-trained", example:`[agents.security]
+model = "o5-pro"
+sandbox = "read-only"
+tools = ["rg", "trufflehog"]
+task_template = """
+Audit the diff at \${diff}. Surface CWEs. Do not edit code.
+"""` },
+  { name:"migrator",     role:"workspace-write · SQL-aware", example:`[agents.migrator]
+model = "gpt-5.3-codex"
+sandbox = "workspace-write"
+approval = "on-request"
+task_template = """
+Write forward + down migrations for \${change}. Seed only minimal rows.
+"""` },
+  { name:"doc-writer",   role:"workspace-write · docs only", example:`[agents.doc-writer]
+model = "gpt-5.5"
+sandbox = "workspace-write"
+writable_roots = ["docs/", "README.md"]
+task_template = """
+Refresh docs for \${package}. Match the org style guide.
+"""` },
+];
+
+const CODEX_ENT = [
+  { Icon: KeySquare,  t:"SAML / SCIM",         body:"Via Okta, Azure AD, JumpCloud. Automatic provision + deprovision. Per-user audit trail." },
+  { Icon: ShieldCheck,t:"Zero-retention models",body:"Enterprise tier uses zero-data-retention endpoints. No training on your code, ever." },
+  { Icon: ScrollText, t:"Audit log streaming", body:"Every Codex event → SIEM via webhook. Immutable retention, tamper-evident hashes." },
+  { Icon: Gavel,      t:"DLP + PII detection", body:"Outbound prompts scanned for PII / secrets. Block on violation." },
+  { Icon: BrainCircuit,t:"Private model endpoints",body:"Route Codex to your own fine-tuned model via private Azure/AWS endpoints." },
+  { Icon: Building2,  t:"Private Codex deployment", body:"Contract option: entirely private Codex infra (your cloud, your keys)." },
+  { Icon: Network,    t:"VPC peering + ExpressRoute",body:"No public internet hop between Codex and your repos." },
+  { Icon: Shield,     t:"IP shield",            body:"OpenAI indemnifies Enterprise customers on copyright claims for Codex output." },
+];
+
+const CODEX_CREATORS = [
+  { name:"Greg Brockman",  handle:"@gdb",              url:"https://x.com/gdb",              body:"OpenAI president. Codex announcements + philosophy." },
+  { name:"Sam Altman",     handle:"@sama",             url:"https://x.com/sama",             body:"OpenAI CEO. High-level Codex product cadence." },
+  { name:"Andrej Karpathy",handle:"@karpathy",         url:"https://x.com/karpathy",         body:"Deep takes on agents and tools." },
+  { name:"Logan Kilpatrick",handle:"@OfficialLoganK",  url:"https://x.com/OfficialLoganK",   body:"DevRel for OpenAI, practical threads." },
+  { name:"Simon Willison", handle:"@simonw",           url:"https://simonwillison.net",      body:"Codex CLI field notes; LLM tooling guru." },
+  { name:"Theo — t3.gg",   handle:"YouTube",           url:"https://www.youtube.com/@t3dotgg", body:"Codex + full-stack comparisons." },
+  { name:"Swyx",           handle:"@swyx",             url:"https://x.com/swyx",             body:"Latent Space podcast — deep dev-tools interviews." },
+  { name:"Olivier Godement",handle:"@ogodement",       url:"https://x.com/ogodement",        body:"Head of Product for the OpenAI API; Codex shipping updates." },
+];
+
+/* ============================================================
+   28. TOKEN & USAGE DISCIPLINE
+   ============================================================ */
+function TokenSection() {
+  return (
+    <section id="tokens" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="28" eyebrow="Stretch your plan" title="Usage discipline — token-billing since April 2."
+          sub="Codex now bills on API token usage, not messages. Your ChatGPT plan grants a monthly token pool; overflow is billed at API rates unless an admin cap is set. Here's how to stretch the pool."
+        />
+        <div className="grid lg:grid-cols-12 gap-5 mt-10">
+          <div className="lg:col-span-8">
+            <div className="card overflow-hidden">
+              <div className="flex items-center gap-2 px-5 py-3 bg-cream border-b border-line">
+                <Cpu size={14} className="text-teal-1"/>
+                <span className="mono text-[12.5px] font-semibold">monthly token pool · approximate</span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-[12.5px]">
+                  <thead className="bg-paper-dim text-gray-muted">
+                    <tr>
+                      <th className="text-left px-4 py-2 font-semibold uppercase tracking-wider text-[10.5px]">Plan</th>
+                      <th className="text-left px-4 py-2 font-semibold uppercase tracking-wider text-[10.5px]">3-hr window</th>
+                      <th className="text-left px-4 py-2 font-semibold uppercase tracking-wider text-[10.5px]">5-hr window</th>
+                      <th className="text-left px-4 py-2 font-semibold uppercase tracking-wider text-[10.5px]">Tokens / mo</th>
+                      <th className="text-left px-4 py-2 font-semibold uppercase tracking-wider text-[10.5px]">Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {CODEX_USAGE.map((r, i) => (
+                      <tr key={i} className={i%2===0?"bg-paper":"bg-paper-dim"}>
+                        <td className="px-4 py-2.5 mono text-teal-2 font-semibold">{r.plan}</td>
+                        <td className="px-4 py-2.5 text-gray-fg">{r.short3h}</td>
+                        <td className="px-4 py-2.5 text-gray-fg">{r.long5h}</td>
+                        <td className="px-4 py-2.5 text-gray-fg">{r.tokens}</td>
+                        <td className="px-4 py-2.5 text-gray-muted text-[11px]">{r.note}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div className="mt-3 text-[11.5px] text-gray-muted flex items-center gap-2">
+              <Info size={11}/> Exact multipliers on developers.openai.com/codex/pricing.
+            </div>
+          </div>
+          <div className="lg:col-span-4 card p-5">
+            <div className="flex items-center gap-2 mb-3 pb-2 border-b border-line">
+              <Coins size={14} className="text-amber-1"/>
+              <div className="display text-lg">How the pool drains</div>
+            </div>
+            <ol className="space-y-3 text-[12.5px]">
+              <li className="flex gap-3"><div className="mono text-teal-2 w-5">1</div><div><b>A turn</b> on GPT-5.5 costs tokens in + tokens out, at published per-1k rates.</div></li>
+              <li className="flex gap-3"><div className="mono text-teal-2 w-5">2</div><div><b>Subagents</b> get their own window and drain faster — each one pays for its own context.</div></li>
+              <li className="flex gap-3"><div className="mono text-teal-2 w-5">3</div><div><b>Tool outputs</b> (test logs, file reads) are also billed — keep them scoped.</div></li>
+              <li className="flex gap-3"><div className="mono text-teal-2 w-5">4</div><div><b>Cloud agent</b> tasks drain the same pool, at the same rate as CLI.</div></li>
+            </ol>
+          </div>
+        </div>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">
+          {CODEX_TACTICS.map((t, i) => (
+            <motion.div key={i}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ delay: i * 0.06 }}
+              className="card card-hover p-5">
+              <div className="w-10 h-10 rounded-md bg-cream border border-line flex items-center justify-center mb-3">
+                <t.Icon size={16} className="text-teal-1"/>
+              </div>
+              <div className="display text-[15px] text-ink mb-1.5">{t.t}</div>
+              <div className="text-[12.5px] text-gray-fg leading-relaxed mb-3">{t.body}</div>
+              <div className="text-[11.5px] text-teal-2 italic border-t border-line pt-2">
+                <Lightbulb size={10} className="inline mr-1 mb-0.5"/> {t.pro}
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   29. TOOLS · UNDER THE HOOD
+   ============================================================ */
+function ToolsSection() {
+  const [i, setI] = useState(0);
+  const t = CODEX_TOOLS[i];
+  return (
+    <section id="tools" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="29" eyebrow="Under the hood" title="The 10 tools Codex calls."
+          sub="Codex's agent is the same regardless of surface. It picks from this catalog each turn. Steer the picker in your prompts and you'll save tokens." />
+        <div className="grid lg:grid-cols-12 gap-5 mt-10">
+          <div className="lg:col-span-4 space-y-1">
+            {CODEX_TOOLS.map((x, idx) => (
+              <button key={idx} onClick={() => setI(idx)}
+                className={"w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-md border transition " +
+                  (i === idx ? "bg-paper border-ink shadow-paper" : "border-transparent hover:bg-paper hover:border-line")}>
+                <Wrench size={13} className="text-teal-1 shrink-0"/>
+                <span className="mono text-[12.5px] text-ink flex-1">{x.name}</span>
+              </button>
+            ))}
+          </div>
+          <div className="lg:col-span-8">
+            <AnimatePresence mode="wait">
+              <motion.div key={t.name}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.2 }}
+                className="card p-6">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-11 h-11 rounded-md grad-teal-bg flex items-center justify-center">
+                    <Wrench size={16} className="text-white"/>
+                  </div>
+                  <div>
+                    <div className="mono text-[16px] text-ink font-semibold">{t.name}</div>
+                    <div className="text-[12.5px] text-gray-fg">{t.purpose}</div>
+                  </div>
+                </div>
+                <Panel title="tool_use payload" icon={<Braces size={12}/>} lines={[
+                  `<span class="tok-y">"name"</span>: <span class="tok-s">"${t.name}"</span>,`,
+                  `<span class="tok-y">"input"</span>: ${t.example}`,
+                ]}/>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   30. SUBAGENTS · DEEP
+   ============================================================ */
+function SubagentsDeepSection() {
+  const [active, setActive] = useState(0);
+  return (
+    <section id="subagents-deep" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="30" eyebrow="Subagents, deep" title="Four named subagents you can copy-paste."
+          sub="Each subagent in config.toml has its own model, sandbox, approval policy, writable roots, and tool whitelist. These four cover ~80% of real delegations." />
+        <div className="grid lg:grid-cols-12 gap-5 mt-10">
+          <div className="lg:col-span-3 space-y-1">
+            {CODEX_SUBAGENTS_DEEP.map((s, i) => (
+              <button key={i} onClick={() => setActive(i)}
+                className={"w-full text-left px-3 py-2.5 rounded-md border transition " +
+                  (active === i ? "bg-paper border-ink" : "border-transparent hover:bg-paper hover:border-line")}>
+                <div className="mono text-[12.5px] text-ink font-semibold">{s.name}</div>
+                <div className="text-[11px] text-gray-muted mt-0.5">{s.role}</div>
+              </button>
+            ))}
+          </div>
+          <div className="lg:col-span-9">
+            <AnimatePresence mode="wait">
+              <motion.div key={active}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.2 }}>
+                <Panel title={`.codex/config.toml · agents.${CODEX_SUBAGENTS_DEEP[active].name}`} icon={<UserRound size={12}/>}
+                  chip={<Tag tone="tag-teal">subagent</Tag>}
+                  lines={CODEX_SUBAGENTS_DEEP[active].example.split('\n').map(l => {
+                    if (l.startsWith('[')) return `<span class="tok-k">${l}</span>`;
+                    if (l.match(/^[a-z_]+ =/)) return l.replace(/^([a-z_]+) =/, '<span class="tok-y">$1</span> =');
+                    return l;
+                  })}
+                />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   31. CUSTOM PROMPTS · REAL SET
+   ============================================================ */
+function PromptsDeepSection() {
+  return (
+    <section id="prompts-deep" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="31" eyebrow="Custom prompts — real set" title="Six prompt files to install today."
+          sub="Drop these into .codex/prompts/ or ~/.codex/prompts/ and they're immediately invokable as /slugs. Portable between CLI, IDE, and cloud." />
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-10">
+          {CODEX_PROMPTS.map((p, i) => (
+            <motion.div key={i}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.05 }}
+              className="card card-hover p-5">
+              <div className="flex items-center gap-2 mb-2">
+                <Command size={13} className="text-teal-1"/>
+                <span className="mono text-[13px] font-semibold text-ink">{p.slug}</span>
+              </div>
+              <div className="text-[11.5px] text-gray-muted mb-2">file: <span className="mono text-teal-2">{p.file}</span></div>
+              <div className="text-[12.5px] text-gray-fg leading-relaxed">{p.body}</div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   32. DEEP CASE STUDY · PAGINATION CURSOR
+   ============================================================ */
+function DeepCaseSection() {
+  const [page, setPage] = useState(0);
+  const PAGE = 4;
+  const pages = Math.ceil(CODEX_CASE.length / PAGE);
+  const slice = CODEX_CASE.slice(page * PAGE, (page + 1) * PAGE);
+  return (
+    <section id="case-deep" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="32" eyebrow="Deep case study" title="Opaque pagination, shown at tool level."
+          sub="A real 10-turn session. Plan mode → patch → tests → contract check → PR. Cost tally at the end." />
+        <div className="card mt-10 overflow-hidden">
+          <div className="px-5 py-3 bg-cream border-b border-line flex items-center gap-3">
+            <PlayCircle size={14} className="text-teal-1"/>
+            <span className="mono text-[13px] font-semibold text-ink">#814 · opaque pagination cursor</span>
+            <Tag tone="tag-teal" className="ml-auto"><Check size={10}/> merged</Tag>
+          </div>
+          <AnimatePresence mode="wait">
+            <motion.div key={page}
+              initial={{ opacity: 0, x: 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -16 }}
+              transition={{ duration: 0.2 }}
+              className="divide-y divide-line-soft">
+              {slice.map((t, i) => (
+                <div key={i} className={"flex items-start gap-3 px-5 py-4 " + (t.who==="ai" ? "bg-paper-dim" : "")}>
+                  {t.who==="me" ? <div className="avatar shrink-0">EC</div> : <div className="avatar-ai shrink-0"><CodexGlyph size={14}/></div>}
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <span className="text-[12px] font-semibold text-ink">{t.who==="me"?"engineering_core":"codex"}</span>
+                      <span className="text-[11px] text-gray-muted">{t.t}</span>
+                    </div>
+                    <div className="text-[13px] text-ink leading-relaxed">{t.text}</div>
+                    {t.tool && (
+                      <div className="mt-2.5 border border-line-soft rounded-md overflow-hidden bg-cream">
+                        <div className="flex items-center gap-2 px-3 py-1.5 border-b border-line-soft bg-paper">
+                          <Wrench size={11} className="text-teal-1"/>
+                          <span className="mono text-[11.5px] text-teal-2 font-semibold">{t.tool.name}</span>
+                        </div>
+                        <div className="px-3 py-2 text-[11.5px] mono text-gray-fg">
+                          <div><span className="text-gray-muted">in:</span> {t.tool.in}</div>
+                          <div><span className="text-gray-muted">out:</span> <span className="text-teal-2">{t.tool.out}</span></div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </motion.div>
+          </AnimatePresence>
+          <div className="px-5 py-3 bg-cream border-t border-line flex items-center gap-3">
+            <button className="btn text-[12px]" onClick={() => setPage(p => Math.max(0, p-1))} disabled={page===0}>
+              <ArrowLeft size={12}/> prev
+            </button>
+            <div className="mono text-[11.5px] text-gray-muted">page {page+1} / {pages}</div>
+            <button className="btn text-[12px] ml-auto" onClick={() => setPage(p => Math.min(pages-1, p+1))} disabled={page===pages-1}>
+              next <ArrowRight size={12}/>
+            </button>
+          </div>
+        </div>
+
+        <div className="grid md:grid-cols-4 gap-3 mt-6">
+          {[
+            { l:"total turns", v:"11" },
+            { l:"tool calls", v:"5" },
+            { l:"files touched", v:"4" },
+            { l:"tokens", v:"~38k" },
+          ].map((m, i) => (
+            <div key={i} className="card p-4 text-center">
+              <div className="text-[10.5px] text-gray-muted uppercase tracking-wider mb-1">{m.l}</div>
+              <div className="display text-2xl grad-teal">{m.v}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   33. ENTERPRISE · DEEP
+   ============================================================ */
+function EnterpriseDeepSection() {
+  return (
+    <section id="enterprise-deep" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="33" eyebrow="For IT + security" title="What procurement actually wants."
+          sub="Codex Business and Enterprise are the same Codex plus the controls that pass procurement. Here's the deck." />
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
+          {CODEX_ENT.map((c, i) => (
+            <motion.div key={i}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ delay: i * 0.05 }}
+              className="card card-hover p-5">
+              <div className="w-10 h-10 rounded-md grad-teal-bg flex items-center justify-center mb-3">
+                <c.Icon size={16} className="text-white"/>
+              </div>
+              <div className="display text-[15px] text-ink mb-1.5">{c.t}</div>
+              <div className="text-[12.5px] text-gray-fg leading-relaxed">{c.body}</div>
+            </motion.div>
+          ))}
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-4 mt-8">
+          {[
+            { h:"Data at rest",  b:"AES-256 · regional pinning (US, EU). Private tenants on Enterprise contracts." },
+            { h:"Data in transit", b:"TLS 1.3. Optional mTLS for private MCP. Private Link / ExpressRoute available." },
+            { h:"Compliance",    b:"SOC 2 Type II · ISO 27001 · HIPAA BAA · GDPR processor." },
+          ].map((x, i) => (
+            <div key={i} className="card p-5">
+              <div className="flex items-center gap-2 mb-2">
+                <ShieldCheck size={13} className="text-teal-1"/>
+                <div className="display text-[15px] text-ink">{x.h}</div>
+              </div>
+              <div className="text-[12.5px] text-gray-fg leading-relaxed">{x.b}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   34. COMMUNITY & HEROES
+   ============================================================ */
+function HeroesSection() {
+  const groups = [
+    { title:"Docs & product", Icon: BookOpen, items: [
+      ["developers.openai.com/codex","https://developers.openai.com/codex","The canonical reference."],
+      ["CLI reference","https://developers.openai.com/codex/cli/reference","Every flag."],
+      ["IDE extension","https://developers.openai.com/codex/ide","VS Code + forks."],
+      ["AGENTS.md guide","https://developers.openai.com/codex/guides/agents-md","Custom instructions."],
+      ["MCP docs","https://developers.openai.com/codex/mcp","Tool integrations."],
+      ["Subagents","https://developers.openai.com/codex/subagents","Orchestration."],
+      ["Agents SDK guide","https://developers.openai.com/codex/guides/agents-sdk","Programmable Codex."],
+      ["Changelog","https://developers.openai.com/codex/changelog","Monthly cadence."],
+      ["Pricing","https://developers.openai.com/codex/pricing","Tokens + multipliers."],
+    ]},
+    { title:"Community hubs", Icon: Users, items: [
+      ["OpenAI Developer Community","https://community.openai.com/","Official Q&A forum."],
+      ["AGENTS.md spec (agents.md)","https://agents.md/","The portable standard."],
+      ["github.com/openai/codex","https://github.com/openai/codex","Open issues + feature requests."],
+      ["codex releases","https://github.com/openai/codex/releases","Version history."],
+      ["r/OpenAI","https://www.reddit.com/r/OpenAI/","General OpenAI + Codex threads."],
+      ["r/LocalLLaMA (Codex posts)","https://www.reddit.com/r/LocalLLaMA/","Codex vs local model debates."],
+      ["codex-as-mcp","https://pypi.org/project/codex-as-mcp/","Expose Codex as an MCP server."],
+      ["leonardsellem/codex-subagents-mcp","https://github.com/leonardsellem/codex-subagents-mcp","Claude-style subagent personas."],
+    ]},
+    { title:"Creators worth following", Icon: Star, items: CODEX_CREATORS.map(c => [`${c.name} — ${c.handle}`, c.url, c.body])},
+    { title:"Watch & learn", Icon: Play, items: [
+      ["OpenAI Developers on YouTube","https://www.youtube.com/@OpenAI","Product keynotes + deep dives."],
+      ["Codex launch post (May 2025)","https://openai.com/index/introducing-codex/","Original research preview announcement."],
+      ["Codex for (almost) everything","https://openai.com/index/codex-for-almost-everything/","The product re-launch essay."],
+      ["Codex upgrades (April 2026)","https://openai.com/index/introducing-upgrades-to-codex/","Desktop v2 + computer-use reveal."],
+      ["NVIDIA blog — Codex on infra","https://blogs.nvidia.com/blog/openai-codex-gpt-5-5-ai-agents/","How the biggest customer uses it."],
+      ["Latent Space (swyx) — Codex episodes","https://www.latent.space/","Deep podcast interviews."],
+      ["shipyard.build — Codex cheat sheet","https://shipyard.build/blog/codex-cli-cheat-sheet/","Practitioner reference."],
+      ["Aman Himself — first few days","https://amanhimself.dev/blog/first-few-days-with-codex-cli/","Honest practitioner review."],
+    ]},
+  ];
+  return (
+    <section id="community" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="34" eyebrow="Community & Heroes" title="Where the real learning lives."
+          sub="Curated — canonical docs, community forums, creators worth following, and the videos to queue up." />
+        <div className="grid md:grid-cols-2 gap-5 mt-10">
+          {groups.map((g, gi) => (
+            <motion.div key={gi}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ delay: gi * 0.08 }}
+              className="card p-6">
+              <div className="flex items-center gap-2 mb-4 pb-3 border-b border-line">
+                <div className="w-9 h-9 rounded-md bg-cream border border-line flex items-center justify-center">
+                  <g.Icon size={15} className="text-teal-1"/>
+                </div>
+                <div className="display text-[18px] text-ink">{g.title}</div>
+                <span className="tag ml-auto">{g.items.length}</span>
+              </div>
+              <ul className="space-y-3">
+                {g.items.map(([label, url, body], i) => (
+                  <li key={i} className="group">
+                    <a className="flex items-start gap-2 hover:bg-cream -mx-2 px-2 py-1.5 rounded-md transition" href={url} target="_blank" rel="noreferrer">
+                      <ArrowUpRight size={12} className="text-gray-subtle mt-1 group-hover:text-teal-2"/>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-[13px] font-semibold text-ink group-hover:text-teal-2">{label}</div>
+                        <div className="text-[11.5px] text-gray-muted leading-relaxed">{body}</div>
+                      </div>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   27. RESOURCES
+   ============================================================ */
+function ResourcesSection() {
+  const groups = [
+    { title:"Docs", Icon: BookOpen, items:[
+      ["Codex docs (developers.openai.com/codex)","https://developers.openai.com/codex"],
+      ["CLI reference","https://developers.openai.com/codex/cli/reference"],
+      ["IDE extension","https://developers.openai.com/codex/ide"],
+      ["AGENTS.md guide","https://developers.openai.com/codex/guides/agents-md"],
+      ["MCP reference","https://developers.openai.com/codex/mcp"],
+      ["Agents SDK","https://developers.openai.com/codex/guides/agents-sdk"],
+    ]},
+    { title:"Changelog + product", Icon: Activity, items:[
+      ["Changelog","https://developers.openai.com/codex/changelog"],
+      ["Pricing","https://developers.openai.com/codex/pricing"],
+      ["Models","https://developers.openai.com/codex/models"],
+      ["Codex landing","https://openai.com/codex/"],
+      ["chatgpt.com/codex","https://chatgpt.com/codex/"],
+    ]},
+    { title:"Community", Icon: Users, items:[
+      ["OpenAI Developer Community","https://community.openai.com/"],
+      ["AGENTS.md spec","https://agents.md/"],
+      ["github.com/openai/codex","https://github.com/openai/codex"],
+      ["Codex releases","https://github.com/openai/codex/releases"],
+    ]},
+    { title:"Keyboard", Icon: Keyboard, items: SHORTCUTS.map(k => [`${k.k} — ${k.d}`, null]) },
+  ];
+  return (
+    <section id="resources" className="py-24">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <SectionHeader num="27" eyebrow="Resources" title="Go deep from here."
+          sub="Canonical docs first. Community second. And — because muscle memory matters — every shortcut worth learning." />
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mt-10">
+          {groups.map((g, i) => (
+            <div key={i} className="card p-5">
+              <div className="display text-lg text-ink mb-3 pb-2 border-b border-line flex items-center gap-2">
+                <g.Icon size={14} className="text-teal-1"/>
+                {g.title}
+              </div>
+              <ul className="space-y-2 text-[12.5px]">
+                {g.items.map(([label, url], j) => (
+                  <li key={j}>
+                    {url ? <a className="pretty" href={url} target="_blank" rel="noreferrer">{label} <ArrowUpRight size={10} className="inline"/></a> : (
+                      <div className="text-ink"><span className="kbd mr-2">{label.split(" — ")[0]}</span><span className="text-gray-muted">{label.split(" — ")[1]}</span></div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div className="card mt-10 p-10 text-center">
+          <OpenAIMark size={48} className="mx-auto mb-4 text-ink"/>
+          <div className="display text-3xl mb-2 grad-teal">You're caught up.</div>
+          <div className="text-[14px] text-gray-fg max-w-xl mx-auto mb-5 serif">
+            Now pick one surface you haven't used yet. If you're a CLI person, try the cloud agent. If you're a cloud-agent person, set up `codex exec` in CI. The muscle memory for Codex comes from using more than one shape.
+          </div>
+          <a className="btn-teal btn" href="#what"><ArrowLeft size={14}/> Back to the top</a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   CONFIG SHEET (for the last section stagger)
+   ============================================================ */
+function ConfigSheet() {
+  // Not a separate section — rendered inline by skills section? Keep simple here as a bonus block above resources.
+  return (
+    <section className="py-10">
+      <div className="max-w-[1240px] mx-auto px-5">
+        <div className="card p-6">
+          <div className="display text-xl text-ink mb-3 flex items-center gap-2"><Cog size={16} className="text-teal-1"/> config.toml keys worth knowing</div>
+          <div className="grid md:grid-cols-2 gap-3">
+            {CONFIG_KEYS.map((k, i) => (
+              <div key={i} className="p-3 rounded-md bg-cream border border-line-soft">
+                <div className="mono text-[12.5px] text-teal-2 font-semibold">{k.key}</div>
+                <div className="text-[12px] text-gray-fg mt-0.5">{k.body}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   MINI DOCK
+   ============================================================ */
+function MiniDock({ activeId }) {
+  const [open, setOpen] = useState(true);
+  const hints = {
+    what:"Codex is six shapes — CLI, IDE, JetBrains, Cloud, Desktop, GitHub bot.",
+    history:"Two Codexes — the 2021 code model (retired), the 2025 agent (current).",
+    surfaces:"Same account everywhere. AGENTS.md + MCP travel along.",
+    plans:"Token-billed since April 2. Plus → Pro $100 → Pro $200.",
+    models:"GPT-5.5 default. GPT-5.4 for 1M context. o5-pro for reasoning.",
+    loop:"Read → plan → edit → run → observe → iterate.",
+    approval:"untrusted · on-failure · on-request · never. Pick your trust.",
+    sandbox:"read-only · workspace-write · trusted · danger-full-access.",
+    cli:"The home of Codex. `codex` for REPL, `codex exec` for scripts.",
+    slash:"/model /plan /fast /sandbox /approval — mid-session control.",
+    exec:"codex exec wires Codex into CI, git hooks, shell scripts.",
+    ide:"Three modes: Chat, Agent, Agent Full Access.",
+    jetbrains:"Native IDEA/PyCharm/Rider since Jan 2026.",
+    cloud:"chatgpt.com/codex. VM per task. Async.",
+    app:"Desktop v2 — multi-agent + computer-use + 90+ plugins.",
+    agentsmd:"Global + project + directory overrides.",
+    subagents:"Isolated runs with their own model + sandbox.",
+    prompts:"~/.codex/prompts/ — reusable recipes.",
+    mcp:"config.toml → [mcp_servers]. Same everywhere.",
+    skills:"Multi-file agent capabilities. Portable across agents.",
+    sdk:"Codex as a programmable model. Build custom agents.",
+    plugins:"90+ plugins in the desktop marketplace.",
+    github:"@openai-codex on any issue → draft PR back.",
+    whatsnew:"Desktop v2 + GPT-5.5 was the big April '26 event.",
+    roles:"Every role has a different 'home' surface.",
+    case:"44 minutes from ticket to merged PR — one thread.",
+    resources:"Bookmark developers.openai.com/codex.",
+  };
+  const hint = hints[activeId] || hints.what;
+  return (
+    <div className="mini">
+      <div className="card overflow-hidden shadow-paperlg">
+        <div className="flex items-center gap-2 px-3 py-2 border-b border-line bg-paper">
+          <CodexGlyph size={16}/>
+          <div className="text-[12.5px] font-semibold text-ink">Codex guide</div>
+          <span className="pulse ml-1"/>
+          <button className="ml-auto text-gray-muted hover:text-ink" onClick={()=>setOpen(v=>!v)}>
+            <ChevronDown size={14} className={"transition-transform " + (open?"":"rotate-180")}/>
+          </button>
+        </div>
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div initial={{height:0, opacity:0}} animate={{height:"auto", opacity:1}} exit={{height:0, opacity:0}} transition={{duration:0.2}}>
+              <div className="p-3 text-[12.5px] leading-relaxed text-ink bg-cream">
+                <div className="text-gray-muted text-[10.5px] uppercase tracking-wider mb-1">jump hint</div>
+                {hint}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   APP
+   ============================================================ */
+function App() {
+  useReveal();
+  const [activeId, setActiveId] = useState("what");
+  useEffect(() => {
+    const sections = NAV.map(([id]) => document.getElementById(id)).filter(Boolean);
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) setActiveId(e.target.id); });
+    }, { rootMargin: "-40% 0px -50% 0px", threshold: 0 });
+    sections.forEach(s => io.observe(s));
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div className="min-h-screen bg-cream text-ink">
+      <Nav activeId={activeId}/>
+      <Hero/>
+      <TodaySection/>
+
+      <Divider label="Field guide · begins"/>
+      <WhatSection/>
+      <HistorySection/>
+      <SurfacesSection/>
+      <PlansSection/>
+      <ModelsSection/>
+
+      <Divider label="How Codex thinks"/>
+      <LoopSection/>
+      <ApprovalSection/>
+      <SandboxSection/>
+
+      <Divider label="How you use it"/>
+      <CliSection/>
+      <SlashSection/>
+      <ExecSection/>
+      <IdeSection/>
+      <JetBrainsSection/>
+      <CloudSection/>
+      <AppSection/>
+
+      <Divider label="How you shape it"/>
+      <AgentsMdSection/>
+      <SubagentsSection/>
+      <PromptsSection/>
+      <MCPSection/>
+      <SkillsSection/>
+      <SdkSection/>
+      <PluginsSection/>
+      <GithubSection/>
+      <ConfigSheet/>
+
+      <Divider label="Keeping up & wrap-up"/>
+      <WhatsNewSection/>
+      <RolesSection/>
+      <CaseStudySection/>
+
+      <Divider label="Power user · deep dives"/>
+      <TokenSection/>
+      <ToolsSection/>
+      <SubagentsDeepSection/>
+      <PromptsDeepSection/>
+      <DeepCaseSection/>
+      <EnterpriseDeepSection/>
+      <HeroesSection/>
+
+      <ResourcesSection/>
+
+      <footer className="py-12 border-t border-line">
+        <div className="max-w-[1240px] mx-auto px-5 flex items-center gap-3 flex-wrap text-[12.5px] text-gray-muted">
+          <OpenAIMark size={18} className="text-ink"/>
+          <span>OpenAI Codex · field guide</span>
+          <span className="text-gray-subtle">·</span>
+          <span>engineering_core @ taazaa.com</span>
+          <span className="text-gray-subtle">·</span>
+          <span>April 2026</span>
+          <span className="ml-auto flex items-center gap-2"><CodexGlyph size={14}/> built with Codex, about Codex</span>
+        </div>
+      </footer>
+
+      <MiniDock activeId={activeId}/>
+    </div>
+  );
+}
+
+createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
